@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>MẤT LIÊN LẠC: HỒ SƠ KÊNH TRẮNG</title>
+<style>
+  :root{
+    --bg:#07090e;
+    --desk:#0c0f16;
+    --panel:rgba(13,18,27,.94);
+    --panel-2:#131a27;
+    --card:#161e2e;
+    --card-2:#1d273b;
+    --line:rgba(255,255,255,.1);
+    --line-strong:rgba(255,255,255,.18);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --amber:#f59e0b;
+    --teal:#14b8a6;
+    --blue:#3b82f6;
+    --red:#ef4444;
+    --green:#22c55e;
+    --purple:#a855f7;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);}
+  button,input,textarea,select{font-family:inherit;color:inherit;outline:none;}
+  .mono{font-family:var(--mono);}
+  .hidden{display:none!important;}
+
+  /* Investigator Desk Backdrop (Dark slate wood grain + lamp glow) */
+  #desk{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:22px;
+    padding:14px 18px;overflow:hidden;
+    background:
+      radial-gradient(circle at 22% 16%,rgba(245,158,11,.16),transparent 36%),
+      radial-gradient(circle at 82% 84%,rgba(20,184,166,.10),transparent 42%),
+      repeating-linear-gradient(92deg,rgba(255,255,255,.014) 0px,rgba(255,255,255,.014) 2px,transparent 2px,transparent 14px),
+      linear-gradient(155deg,#131822 0%,#080b11 65%,#05070b 100%);
+  }
+
+  /* Mobile toggle pill */
+  #mobile-desk-toggle{
+    display:none;position:fixed;top:10px;right:10px;z-index:220;
+    padding:7px 12px;border-radius:999px;border:1px solid rgba(245,158,11,.55);
+    background:rgba(13,18,27,.94);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,.6);
+  }
+
+  /* Recovery Panel */
+  #recovery-panel{
+    position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;
+    background:#07090e;padding:24px;text-align:center;
+  }
+  #recovery-panel .rec-card{
+    max-width:440px;background:#131a27;border:1px solid var(--red);border-radius:16px;padding:24px;
+  }
+
+  /* Matte Titanium Smartphone Shell */
+  #phone-shell{
+    position:relative;z-index:20;flex-shrink:0;
+    width:416px;max-width:96vw;height:93vh;max-height:880px;min-height:560px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0,rgba(255,255,255,.018) 1px,transparent 1px,transparent 3px),
+      linear-gradient(145deg,#353b47,#171b23 48%,#2b313d 100%);
+    border-radius:52px;padding:11px;
+    box-shadow:
+      0 34px 90px rgba(0,0,0,.88),
+      0 0 0 1px rgba(255,255,255,.22) inset,
+      0 0 0 3px rgba(0,0,0,.55) inset,
+      0 0 55px rgba(245,158,11,.08);
+    display:flex;flex-direction:column;
+  }
+  .hw-btn{position:absolute;left:-3px;width:3px;background:#444b59;border-radius:2px 0 0 2px;}
+  .hw-btn.mute{top:116px;height:28px;}
+  .hw-btn.vol1{top:160px;height:52px;}
+  .hw-btn.vol2{top:224px;height:52px;}
+  .hw-btn.pwr{left:auto;right:-3px;top:172px;height:78px;border-radius:0 2px 2px 0;}
+
+  #phone-screen{
+    position:relative;flex:1;border-radius:42px;overflow:hidden;
+    background:#090c12;display:flex;flex-direction:column;
+  }
+  #oled-crack{position:absolute;inset:0;pointer-events:none;z-index:96;opacity:.48;}
+  #oled-crack.off{display:none;}
+
+  /* Status Bar & Dynamic Island */
+  #status-bar{
+    height:42px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;position:relative;z-index:80;font-size:12px;font-weight:700;
+    color:#f8fafc;user-select:none;transition:color .2s,background .2s;
+  }
+  #status-bar.light{color:#0f172a;background:#fff;}
+  #island{
+    position:absolute;left:50%;top:9px;transform:translateX(-50%);
+    min-width:108px;height:25px;background:#030406;border-radius:999px;
+    display:flex;align-items:center;justify-content:space-between;padding:0 9px;gap:6px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;font-size:10px;color:#cbd5e1;
+  }
+  #island .cam-dot{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3b82f6,#0f172a 75%);}
+  #island .live-dot{width:6px;height:6px;border-radius:50%;display:none;}
+  #island.mic .live-dot{display:block;background:#f97316;box-shadow:0 0 6px #f97316;}
+  #island.call .live-dot{display:block;background:#22c55e;box-shadow:0 0 6px #22c55e;}
+  .sb-right{display:flex;align-items:center;gap:5px;font-size:10.5px;}
+
+  /* Toast Banner */
+  #toast{
+    position:absolute;top:46px;left:12px;right:12px;z-index:160;
+    background:rgba(16,22,33,.97);border:1px solid rgba(255,255,255,.18);
+    border-left:4px solid var(--amber);border-radius:14px;padding:9px 12px;
+    font-size:12px;line-height:1.35;box-shadow:0 12px 30px rgba(0,0,0,.65);
+    transform:translateY(-150%);opacity:0;transition:.24s ease;pointer-events:none;
+  }
+  #toast.show{transform:translateY(0);opacity:1;}
+  #toast strong{display:block;color:#fde68a;font-size:11.5px;margin-bottom:1px;}
+
+  #os-content{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* Lock Screen */
+  #lock-screen{
+    position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;
+    padding:12px 16px 16px;overflow-y:auto;background:#090c12;
+    transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .26s;
+  }
+  #lock-screen.unlocked{transform:translateY(-100%);opacity:0;pointer-events:none;}
+  #lock-wp-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.9;}
+  .lk-inner{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;}
+  .lk-clock{text-align:center;margin-top:4px;}
+  .lk-clock .big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.85);}
+  .lk-clock .dt{font-size:12px;color:#e2e8f0;margin-top:3px;text-shadow:0 2px 8px rgba(0,0,0,.8);}
+  .lk-tag{
+    align-self:center;margin-top:7px;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700;
+    background:rgba(15,23,42,.82);border:1px solid rgba(245,158,11,.55);color:#fde68a;text-transform:uppercase;letter-spacing:.06em;
+  }
+  .lk-notis{display:flex;flex-direction:column;gap:5px;margin:8px 0;}
+  .lk-noti{
+    background:rgba(15,20,30,.78);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.15);border-radius:11px;padding:7px 10px;font-size:11px;line-height:1.35;
+  }
+  .lk-noti strong{display:block;font-size:10px;color:#fde68a;margin-bottom:1px;}
+  .pin-area{margin-top:auto;text-align:center;padding-top:6px;}
+  #lk-msg{font-size:11px;color:#f1f5f9;min-height:16px;font-weight:600;text-shadow:0 2px 6px rgba(0,0,0,.8);}
+  .pin-dots{display:flex;justify-content:center;gap:14px;margin:6px 0 9px;}
+  .pin-dot{width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.75);transition:.12s;}
+  .pin-dot.filled{background:#fff;border-color:#fff;transform:scale(1.12);}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:236px;margin:0 auto;}
+  .pin-btn{
+    height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+    background:rgba(15,20,30,.68);backdrop-filter:blur(6px);
+    color:#fff;font-size:19px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .pin-btn small{font-size:7.5px;color:rgba(255,255,255,.65);margin-top:-2px;letter-spacing:.1em;}
+  .pin-btn:active{background:rgba(245,158,11,.45);}
+  .lk-links{display:flex;justify-content:space-between;margin-top:8px;padding:0 4px;}
+  .lk-link{background:rgba(15,20,30,.65);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;color:#fde68a;font-size:10.5px;font-weight:700;cursor:pointer;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .shake{animation:shake .28s ease;}
+
+  /* Home Screen (4x4 grid + 4-app dock) */
+  #home-screen{
+    flex:1;display:flex;flex-direction:column;justify-content:space-between;
+    padding:10px 12px 9px;
+    background:
+      radial-gradient(circle at 20% 15%,rgba(245,158,11,.13),transparent 42%),
+      radial-gradient(circle at 80% 78%,rgba(20,184,166,.10),transparent 44%),
+      linear-gradient(170deg,#111724,#080b10);
+  }
+  .home-widget{
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;
+  }
+  .hw-k{font-size:9.5px;font-weight:700;color:var(--amber);letter-spacing:.06em;text-transform:uppercase;}
+  .hw-t{font-size:12px;font-weight:700;color:#fff;}
+  .app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;overflow-y:auto;padding:4px 2px;}
+  .app-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;color:#e2e8f0;}
+  .app-btn:active{transform:scale(.9);}
+  .app-tile{
+    width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+    font-size:22px;position:relative;box-shadow:0 6px 14px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.2) inset;
+  }
+  .app-lbl{font-size:10px;font-weight:500;text-align:center;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .badge{
+    position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:999px;
+    background:#ef4444;color:#fff;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #090c12;
+  }
+  .dock{
+    background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14);
+    border-radius:20px;padding:7px 9px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;
+  }
+
+  /* Active App Window */
+  #app-window{
+    position:absolute;inset:0;z-index:50;background:#0d111a;display:flex;flex-direction:column;
+    transform:translateY(18px) scale(.96);opacity:0;pointer-events:none;transition:.2s ease;
+  }
+  #app-window.open{transform:translateY(0) scale(1);opacity:1;pointer-events:auto;}
+  #app-window.light{background:#f3f5f9;color:#0f172a;}
+  .app-head{
+    padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    border-bottom:1px solid var(--line);background:rgba(13,17,26,.96);flex-shrink:0;
+  }
+  #app-window.light .app-head{background:#fff;border-bottom:1px solid #e2e8f0;color:#0f172a;}
+  .app-head h3{margin:0;font-size:14px;font-weight:800;}
+  .back-btn{background:none;border:none;color:var(--amber);font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 5px;}
+  #app-window.light .back-btn{color:#2563eb;}
+  .app-body{flex:1;overflow-y:auto;padding:10px 11px 16px;}
+  .app-body::-webkit-scrollbar{width:4px;}
+  .app-body::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35);border-radius:4px;}
+
+  #home-bar{height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#090c12;cursor:pointer;z-index:85;}
+  #home-bar.light{background:#f3f5f9;}
+  #home-bar span{width:124px;height:4.5px;border-radius:999px;background:rgba(255,255,255,.5);}
+  #home-bar.light span{background:rgba(15,23,42,.35);}
+
+  /* In-Phone Modal */
+  #ip-modal{
+    position:absolute;inset:0;z-index:130;background:rgba(4,7,12,.88);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:10px;
+  }
+  #ip-modal.open{display:flex;}
+  .m-card{width:100%;max-height:94%;background:#121926;border:1px solid var(--line-strong);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;color:#f1f5f9;}
+  .m-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;}
+  .m-body{padding:11px 12px;overflow-y:auto;font-size:12px;line-height:1.5;}
+
+  /* Investigator Desk (C02 Desk) — 5 Tabs */
+  #desk-panel{
+    position:relative;z-index:25;width:440px;max-width:44vw;height:93vh;max-height:880px;min-height:560px;
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:22px;
+    display:flex;flex-direction:column;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.72);
+  }
+  .dk-head{
+    padding:12px 14px;background:rgba(9,13,20,.96);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+  }
+  .dk-head h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:.06em;color:var(--amber);text-transform:uppercase;}
+  .dk-tabs{display:flex;gap:4px;padding:7px 10px;background:#0e141f;border-bottom:1px solid var(--line);overflow-x:auto;flex-shrink:0;}
+  .dk-tab{
+    flex:1;min-width:64px;padding:7px 6px;border-radius:8px;border:1px solid transparent;
+    background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .dk-tab:hover{color:#fff;background:rgba(255,255,255,.05);}
+  .dk-tab.active{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#fde68a;}
+  .dk-body{flex:1;overflow-y:auto;padding:12px 14px;}
+
+  /* Shared UI Elements */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px;}
+  #app-window.light .card{background:#fff;border-color:#e2e8f0;color:#0f172a;}
+  .row{display:flex;align-items:center;gap:9px;}
+  .av{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid rgba(255,255,255,.16);background:#0c1118;}
+  .av canvas{width:100%;height:100%;display:block;}
+
+  .btn{border:none;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.12s;}
+  .btn:active{transform:scale(.97);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-amber{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0f17;}
+  .btn-blue{background:#2563eb;color:#fff;}
+  .btn-teal{background:#0f766e;color:#fff;}
+  .btn-red{background:#dc2626;color:#fff;}
+  .btn-ghost{background:rgba(255,255,255,.09);color:#e2e8f0;border:1px solid var(--line);}
+  #app-window.light .btn-ghost{background:#e2e8f0;color:#0f172a;border:none;}
+  .btn-sm{padding:4px 8px;font-size:10.5px;border-radius:7px;}
+
+  .inp{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0a0f18;color:#fff;font-size:12px;}
+  #app-window.light .inp{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a;}
+  .inp:focus{border-color:var(--amber);}
+
+  .pin-ev{
+    display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;
+    padding:3px 8px;border-radius:999px;border:1px solid rgba(245,158,11,.4);
+    background:rgba(245,158,11,.12);color:#fbbf24;cursor:pointer;align-self:flex-start;
+  }
+  .pin-ev.on{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#4ade80;}
+
+  .tabs{display:flex;gap:4px;background:rgba(255,255,255,.06);padding:3px;border-radius:9px;margin-bottom:9px;overflow-x:auto;}
+  #app-window.light .tabs{background:#e2e8f0;}
+  .tab{flex:1;min-width:52px;border:none;background:none;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 4px;border-radius:6px;cursor:pointer;white-space:nowrap;}
+  .tab.active{background:var(--card-2);color:#fff;}
+  #app-window.light .tab.active{background:#fff;color:#0f172a;}
+
+  .term{background:#05080d;border:1px solid #1e293b;border-radius:8px;padding:8px;font-family:var(--mono);font-size:10.5px;color:#38bdf8;white-space:pre-wrap;word-break:break-word;line-height:1.45;}
+  .tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(245,158,11,.16);color:#fde68a;}
+  .tag.ok{background:rgba(34,197,94,.16);color:#86efac;}
+  .tag.bad{background:rgba(239,68,68,.16);color:#fca5a5;}
+
+  .chat{display:flex;flex-direction:column;gap:6px;}
+  .bbl{max-width:85%;padding:7px 10px;border-radius:13px;font-size:12px;line-height:1.45;}
+  .bbl.in{align-self:flex-start;background:#252d3f;color:#f1f5f9;border-bottom-left-radius:3px;}
+  .bbl.out{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:3px;}
+  .bbl.sys{align-self:center;background:rgba(245,158,11,.14);color:#fde68a;font-size:10.5px;border:1px dashed rgba(245,158,11,.4);text-align:center;}
+  .b-t{font-size:9px;opacity:.7;margin-bottom:2px;font-family:var(--mono);}
+
+  .photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+  .p-thumb{border-radius:10px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:#070a0f;position:relative;}
+  .p-thumb canvas{width:100%;height:auto;display:block;}
+  .p-thumb span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:10px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.9));color:#fff;}
+
+  .dial-s{font-family:var(--mono);font-size:22px;font-weight:700;text-align:center;min-height:36px;padding:4px;letter-spacing:.08em;}
+  .dial-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:228px;margin:0 auto 8px;}
+  .dial-k{height:46px;border-radius:50%;border:1px solid var(--line);background:#1b2333;color:#fff;font-size:19px;font-weight:600;cursor:pointer;}
+  .dial-k:active{background:#2d3a54;}
+
+  /* Corkboard */
+  #cork-area{
+    position:relative;min-height:320px;border-radius:12px;overflow:hidden;
+    background:radial-gradient(circle at 50% 40%,rgba(120,86,52,.22),rgba(10,12,18,.9));
+    border:1px dashed rgba(245,158,11,.28);margin-bottom:10px;
+  }
+  #cork-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .cork-node{
+    position:absolute;width:132px;padding:6px 8px;border-radius:8px;background:#1c2536;
+    border:1px solid rgba(245,158,11,.42);font-size:10.5px;line-height:1.3;cursor:grab;user-select:none;
+    box-shadow:0 6px 14px rgba(0,0,0,.55);
+  }
+  .cork-node::before{
+    content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+    width:9px;height:9px;border-radius:50%;background:#ef4444;
+  }
+  .cork-node.sel{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.45);}
+
+  /* Polybius 5x5 grid */
+  .poly-tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;text-align:center;margin-top:6px;}
+  .poly-tbl th,.poly-tbl td{border:1px solid rgba(255,255,255,.15);padding:5px;}
+  .poly-tbl th{background:#1b2538;color:var(--amber);}
+  .poly-tbl td{background:#0b1018;}
+
+  .case-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .case-btn{
+    padding:7px 5px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+    color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer;text-align:center;
+  }
+  .case-btn.active{background:rgba(245,158,11,.2);border-color:var(--amber);color:#fde68a;}
+  .case-btn.done{border-color:rgba(34,197,94,.5);color:#86efac;}
+  .case-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* Global Confirm Modal (for hints / resets / endings) */
+  #desk-modal{
+    position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+    background:rgba(3,5,9,.82);backdrop-filter:blur(6px);padding:16px;
+  }
+  #desk-modal.open{display:flex;}
+  .dm-card{width:100%;max-width:480px;background:#121926;border:1px solid var(--line-strong);border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.8);}
+  .dm-card h3{margin:0 0 8px;font-size:15px;color:#fde68a;}
+
+  /* Mobile Responsive (<960px) */
+  @media (max-width:959px){
+    #mobile-desk-toggle{display:block;}
+    #desk{padding:0;}
+    #phone-shell{width:100vw;max-width:100vw;height:100vh;max-height:100vh;border-radius:0;padding:0;box-shadow:none;}
+    .hw-btn{display:none;}
+    #phone-screen{border-radius:0;}
+    #desk-panel{
+      position:fixed;top:0;right:0;bottom:0;height:100vh;max-height:100vh;width:min(420px,94vw);max-width:94vw;
+      border-radius:18px 0 0 18px;z-index:240;transform:translateX(105%);transition:transform .25s ease;
+    }
+    #desk-panel.open{transform:translateX(0);}
+  }
+</style>
+</head>
+<body>
+
+<div id="recovery-panel">
+  <div class="rec-card">
+    <h2 style="color:#fca5a5;margin-top:0;">Hệ thống phát hiện lỗi tạm thời</h2>
+    <p id="recovery-msg" style="color:#cbd5e1;font-size:13.5px;">Đã bảo toàn giao diện. Nhấn nút bên dưới để tải lại an toàn.</p>
+    <button class="btn btn-amber" id="btn-safe-reload">🔄 Tải lại an toàn</button>
+  </div>
+</div>
+
+<div id="desk">
+  <button id="mobile-desk-toggle">🕵️ Bàn Điều Tra</button>
+
+  <!-- Realistic Matte Titanium Flagship Smartphone -->
+  <div id="phone-shell">
+    <div class="hw-btn mute"></div>
+    <div class="hw-btn vol1"></div>
+    <div class="hw-btn vol2"></div>
+    <div class="hw-btn pwr"></div>
+
+    <div id="phone-screen">
+      <svg id="oled-crack" class="off" viewBox="0 0 400 840" preserveAspectRatio="none">
+        <g stroke="rgba(255,255,255,.36)" stroke-width="1" fill="none">
+          <path d="M362 838 L314 762 L278 738 L224 714"/>
+          <path d="M314 762 L352 722 L392 702"/>
+          <path d="M314 762 L262 786 L210 818"/>
+          <path d="M352 722 L334 684"/>
+        </g>
+      </svg>
+
+      <!-- Status Bar -->
+      <div id="status-bar">
+        <span id="sb-time">02:17</span>
+        <div id="island">
+          <div class="live-dot"></div>
+          <span id="island-txt"></span>
+          <div class="cam-dot"></div>
+        </div>
+        <div class="sb-right"><span>5G</span><span id="sb-bat">31%</span></div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast"><strong id="toast-t">Thông báo</strong><span id="toast-b"></span></div>
+
+      <div id="os-content">
+        <!-- LOCK SCREEN -->
+        <section id="lock-screen">
+          <canvas id="lock-wp-cv" width="400" height="840"></canvas>
+          <div class="lk-inner">
+            <div class="lk-clock">
+              <div class="big" id="lk-clock">02:17</div>
+              <div class="dt" id="lk-date">Thứ Bảy, 03/10/2026</div>
+            </div>
+            <div class="lk-tag" id="lk-tag">VỤ 1 • NGUYỄN MINH QUÂN</div>
+            <div class="lk-notis" id="lk-notis"></div>
+            <div class="pin-area">
+              <div id="lk-msg">Nhập mật mã 4 số để mở máy</div>
+              <div class="pin-dots" id="pin-dots">
+                <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+              </div>
+              <div class="pin-pad" id="pin-pad"></div>
+              <div class="lk-links">
+                <button class="lk-link" id="btn-ice">🚨 Khẩn cấp (ICE)</button>
+                <button class="lk-link" id="btn-lk-hint">💡 Gợi ý khóa</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOME SCREEN (16 Apps: 12 Grid + 4 Dock) -->
+        <section id="home-screen">
+          <div>
+            <div class="home-widget">
+              <div>
+                <div class="hw-k">MẤT LIÊN LẠC • C02</div>
+                <div class="hw-t" id="hw-title">Vụ 1: Tin Nhắn Lúc 02:17</div>
+              </div>
+              <button class="btn btn-amber btn-sm" id="btn-open-desk-quick">Bàn C02</button>
+            </div>
+            <div class="app-grid" id="app-grid"></div>
+          </div>
+          <div class="dock" id="app-dock"></div>
+        </section>
+
+        <!-- ACTIVE APP WINDOW -->
+        <section id="app-window">
+          <header class="app-head">
+            <button class="back-btn" id="app-back">‹ Màn hình</button>
+            <h3 id="app-title">Ứng dụng</h3>
+            <span id="app-right" style="min-width:48px;text-align:right;font-size:10.5px;"></span>
+          </header>
+          <div class="app-body" id="app-body"></div>
+        </section>
+
+        <!-- IN-PHONE MODAL -->
+        <div id="ip-modal">
+          <div class="m-card">
+            <div class="m-head">
+              <span id="ipm-title">Chi tiết</span>
+              <button class="btn btn-ghost btn-sm" id="ipm-close">✕</button>
+            </div>
+            <div class="m-body" id="ipm-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Indicator -->
+      <div id="home-bar" title="Về màn hình chính"><span></span></div>
+    </div>
+  </div>
+
+  <!-- BÀN ĐIỀU TRA (C02 DESK) — 5 TABS -->
+  <aside id="desk-panel">
+    <div class="dk-head">
+      <h2>🕵️ Bàn Điều Tra (C02 Desk)</h2>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span class="tag ok" id="dk-score">Uy tín: 100%</span>
+        <button class="btn btn-ghost btn-sm hidden" id="dk-close-mob">✕</button>
+      </div>
+    </div>
+    <div class="dk-tabs">
+      <button class="dk-tab active" data-action="dk-tab" data-t="dossier">Hồ Sơ</button>
+      <button class="dk-tab" data-action="dk-tab" data-t="board">Bảng Ghim</button>
+      <button class="dk-tab" data-action="dk-tab" data-t="cipher">Giải Mã</button>
+      <button class="dk-tab" data-action="dk-tab" data-t="hints">Gợi Ý</button>
+      <button class="dk-tab" data-action="dk-tab" data-t="indict">Kết Luận</button>
+    </div>
+    <div class="dk-body" id="dk-body"></div>
+  </aside>
+</div>
+
+<!-- Desk Confirmation Modal -->
+<div id="desk-modal">
+  <div class="dm-card">
+    <h3 id="dm-title">Xác nhận</h3>
+    <div id="dm-body" style="font-size:13px;line-height:1.5;color:#cbd5e1;margin-bottom:14px;"></div>
+    <div id="dm-foot" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   0. RECOVERY HANDLERS & SAFE STORAGE (ZERO CRASH GUARANTEE)
+   ===================================================================== */
+function showRecovery(msg){
+  try{
+    var p = document.getElementById('recovery-panel');
+    var m = document.getElementById('recovery-msg');
+    if(m && msg) m.textContent = String(msg);
+    if(p) p.style.display = 'flex';
+  }catch(_){}
+}
+window.onerror = function(msg){
+  showRecovery('Lỗi thực thi: ' + msg);
+  return true;
+};
+window.addEventListener('unhandledrejection', function(){
+  showRecovery('Đã ngăn chặn một lỗi bất đồng bộ.');
+});
+
+var MEM_STORE = {};
+function storeGet(k){
+  try{ return window.localStorage ? localStorage.getItem(k) : (MEM_STORE[k] || null); }
+  catch(_){ return MEM_STORE[k] || null; }
+}
+function storeSet(k, v){
+  MEM_STORE[k] = v;
+  try{ if(window.localStorage) localStorage.setItem(k, v); }catch(_){}
+}
+function storeDel(k){
+  delete MEM_STORE[k];
+  try{ if(window.localStorage) localStorage.removeItem(k); }catch(_){}
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function norm(s){
+  return String(s == null ? '' : s).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+}
+
+/* =====================================================================
+   1. MANUAL CIPHER ENGINE (ZERO AUTO-SOLVE FROM APPS)
+   ===================================================================== */
+var MORSE_MAP = {
+  '.-':'A','-...':'B','-.-.':'C','-..':'D','.':'E','..-.':'F','--.':'G','....':'H','..':'I','.---':'J',
+  '-.-':'K','.-..':'L','--':'M','-.':'N','---':'O','.--.':'P','--.-':'Q','.-.':'R','...':'S','-':'T',
+  '..-':'U','...-':'V','.--':'W','-..-':'X','-.--':'Y','--..':'Z',
+  '-----':'0','.----':'1','..---':'2','...--':'3','....-':'4','.....':'5','-....':'6','--...':'7','---..':'8','----.':'9'
+};
+function caesarShift(str, sh){
+  var s = ((Number(sh)||0)%26 + 26)%26;
+  return String(str||'').toUpperCase().replace(/[A-Z]/g, function(c){
+    return String.fromCharCode((c.charCodeAt(0)-65+s)%26+65);
+  });
+}
+function vigenereDecrypt(str, key){
+  var k = String(key||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(!k) return str;
+  var ki = 0;
+  return String(str||'').toUpperCase().replace(/[A-Z]/g, function(c){
+    var sh = k.charCodeAt(ki++ % k.length) - 65;
+    return String.fromCharCode((c.charCodeAt(0)-65-sh+26)%26+65);
+  });
+}
+function atbash(str){
+  return String(str||'').toUpperCase().replace(/[A-Z]/g, function(c){
+    return String.fromCharCode(155 - c.charCodeAt(0));
+  });
+}
+function toT9(str){
+  var m = {A:2,B:2,C:2,D:3,E:3,F:3,G:4,H:4,I:4,J:5,K:5,L:5,M:6,N:6,O:6,P:7,Q:7,R:7,S:7,T:8,U:8,V:8,W:9,X:9,Y:9,Z:9};
+  return norm(str).toUpperCase().replace(/[^A-Z]/g,'').split('').map(function(c){return m[c]||'';}).join('');
+}
+var POLY_GRID = [
+  ['A','B','C','D','E'],
+  ['F','G','H','I/J','K'],
+  ['L','M','N','O','P'],
+  ['Q','R','S','T','U'],
+  ['V','W','X','Y','Z']
+];
+function polybiusDecode(str){
+  return String(str||'').trim().split(/\s+/).map(function(tok){
+    if(tok.length !== 2) return '?';
+    var r = parseInt(tok[0],10)-1, c = parseInt(tok[1],10)-1;
+    if(r>=0 && r<5 && c>=0 && c<5) return POLY_GRID[r][c]==='I/J'?'I':POLY_GRID[r][c];
+    return '?';
+  }).join('');
+}
+
+/* =====================================================================
+   2. WEB AUDIO API FORENSIC SOUND ENGINE (SAFE GESTURE CREATION)
+   ===================================================================== */
+var AudioEngine = (function(){
+  var ctx = null, muted = false;
+  function ac(){
+    try{
+      if(!ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        ctx = new AC();
+      }
+      if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+      return ctx;
+    }catch(_){ return null; }
+  }
+  function beep(freq, dur, type, vol){
+    if(muted) return;
+    try{
+      var c = ac(); if(!c) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq || 700;
+      g.gain.setValueAtTime(vol || 0.05, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + (dur || 0.08));
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + (dur || 0.08) + 0.01);
+    }catch(_){}
+  }
+  function dtmf(k){
+    var m = {'1':[697,1209],'2':[697,1336],'3':[697,1477],'4':[770,1209],'5':[770,1336],'6':[770,1477],'7':[852,1209],'8':[852,1336],'9':[852,1477],'*':[941,1209],'0':[941,1336],'#':[941,1477]};
+    var p = m[k]; if(!p) return;
+    beep(p[0], 0.09, 'sine', 0.045); beep(p[1], 0.09, 'sine', 0.045);
+  }
+  function playMorse(str, speed){
+    var sp = Number(speed)||1, t = 0;
+    String(str||'').split('').forEach(function(ch){
+      if(ch==='.'){ setTimeout(function(){ beep(760, 0.085/sp, 'sine', 0.08); }, t); t += 170/sp; }
+      else if(ch==='-'){ setTimeout(function(){ beep(760, 0.26/sp, 'sine', 0.08); }, t); t += 340/sp; }
+      else if(ch===' '){ t += 240/sp; }
+    });
+  }
+  function playDtmfSeq(digits, rev, speed){
+    var seq = rev ? String(digits||'').split('').reverse() : String(digits||'').split('');
+    var sp = Number(speed)||1;
+    seq.forEach(function(d,i){ setTimeout(function(){ dtmf(d); }, i*(290/sp)); });
+  }
+  return {
+    isMuted: function(){ return muted; },
+    toggleMute: function(){ muted = !muted; return muted; },
+    tap: function(){ beep(520, 0.025, 'triangle', 0.02); },
+    ok: function(){ beep(523, 0.08, 'triangle', 0.05); setTimeout(function(){ beep(659, 0.08, 'triangle', 0.05); }, 80); setTimeout(function(){ beep(784, 0.16, 'triangle', 0.06); }, 160); },
+    err: function(){ beep(195, 0.13, 'sawtooth', 0.05); setTimeout(function(){ beep(150, 0.18, 'sawtooth', 0.05); }, 115); },
+    dtmf: dtmf,
+    playMorse: playMorse,
+    playDtmfSeq: playDtmfSeq
+  };
+})();
+
+/* =====================================================================
+   3. PROCEDURAL NEO-NOIR PORTRAITS & REAL PIXEL FORENSIC PHOTO LAB
+   ===================================================================== */
+var PORTRAITS = {
+  quan:   {skin:'#d4a582',hair:'#17191f',coat:'#223047',bg:'#1a2333',f:false,style:'short',glasses:true},
+  nghia:  {skin:'#cfa07e',hair:'#191a1f',coat:'#2c3645',bg:'#18202c',f:false,style:'slick'},
+  vy:     {skin:'#eac5aa',hair:'#2a1d1f',coat:'#5b2130',bg:'#26161d',f:true, style:'long'},
+  lam:    {skin:'#c89977',hair:'#23242b',coat:'#3a2d24',bg:'#211a14',f:false,style:'short'},
+  dang:   {skin:'#cf9f7c',hair:'#686d78',coat:'#cbd5e1',bg:'#1b2633',f:false,style:'slick',glasses:true,tie:true},
+  ha:     {skin:'#e6c1a6',hair:'#1e1819',coat:'#0f766e',bg:'#122927',f:true, style:'bob',glasses:true},
+  huy:    {skin:'#d8ad8e',hair:'#1b1c22',coat:'#334155',bg:'#19212c',f:false,style:'short'},
+  ngoc:   {skin:'#ebd0b9',hair:'#38231e',coat:'#475569',bg:'#1e2633',f:true, style:'long'},
+  tan:    {skin:'#d2a280',hair:'#181a20',coat:'#3f3f46',bg:'#1b1d24',f:false,style:'short'},
+  bao:    {skin:'#dfb89c',hair:'#1c181a',coat:'#1e293b',bg:'#121a26',f:false,style:'slick',tie:true},
+  duc_tx: {skin:'#c49270',hair:'#33363d',coat:'#334155',bg:'#19202a',f:false,style:'short',cap:true},
+  thu:    {skin:'#e8c6ae',hair:'#291c1e',coat:'#6d28d9',bg:'#211433',f:true, style:'bob'},
+  linh:   {skin:'#ecc8ae',hair:'#1c1618',coat:'#be185d',bg:'#29111d',f:true, style:'long'},
+  khanh:  {skin:'#cfa180',hair:'#1f2128',coat:'#1f2937',bg:'#141a24',f:false,style:'short',glasses:true},
+  minh:   {skin:'#d6a887',hair:'#181a20',coat:'#1d4ed8',bg:'#132340',f:false,style:'short'},
+  kiet:   {skin:'#d9ae90',hair:'#191b22',coat:'#334155',bg:'#18202c',f:false,style:'slick',glasses:true},
+  lananh: {skin:'#e4bfa5',hair:'#23191b',coat:'#4c1d24',bg:'#241115',f:true, style:'bob',glasses:true},
+  vinh:   {skin:'#cba080',hair:'#717682',coat:'#111827',bg:'#18141c',f:false,style:'slick',glasses:true,tie:true}
+};
+
+function drawPortrait(cv, id){
+  if(!cv) return;
+  var p = PORTRAITS[id] || PORTRAITS.quan;
+  var w = cv.width, h = cv.height, c = cv.getContext('2d');
+  var bg = c.createRadialGradient(w*0.32,h*0.24,w*0.04,w*0.5,h*0.5,w*0.95);
+  bg.addColorStop(0,p.bg); bg.addColorStop(1,'#05070b');
+  c.fillStyle=bg; c.fillRect(0,0,w,h);
+  for(var i=0;i<6;i++){
+    c.fillStyle=i%2?'rgba(245,158,11,.1)':'rgba(148,163,184,.08)';
+    c.beginPath(); c.arc((i*41)%w,(i*29)%h,w*0.14,0,Math.PI*2); c.fill();
+  }
+  c.fillStyle=p.coat; c.beginPath(); c.ellipse(w/2,h*1.04,w*0.44,h*0.36,0,Math.PI,Math.PI*2); c.fill();
+  c.fillStyle='rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(w*0.38,h*0.74); c.lineTo(w*0.5,h*0.89); c.lineTo(w*0.62,h*0.74); c.fill();
+  if(p.tie){ c.fillStyle='#991b1b'; c.beginPath(); c.moveTo(w*0.47,h*0.78); c.lineTo(w*0.53,h*0.78); c.lineTo(w*0.5,h*0.96); c.fill(); }
+  c.fillStyle=p.skin; c.fillRect(w*0.42,h*0.57,w*0.16,h*0.22);
+  if(p.style==='long'||p.style==='bob'){
+    c.fillStyle=p.hair; c.beginPath(); c.ellipse(w/2,h*0.48,w*0.31,h*(p.style==='long'?0.38:0.28),0,0,Math.PI*2); c.fill();
+  }
+  var fg=c.createRadialGradient(w*0.42,h*0.36,w*0.03,w*0.5,h*0.44,w*0.28);
+  fg.addColorStop(0,'#f6dbc6'); fg.addColorStop(0.55,p.skin); fg.addColorStop(1,'#875e44');
+  c.fillStyle=fg; c.beginPath(); c.ellipse(w/2,h*0.43,w*0.22,h*0.27,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#18181b';
+  c.beginPath(); c.ellipse(w*0.41,h*0.42,w*0.032,h*0.021,0,0,Math.PI*2); c.fill();
+  c.beginPath(); c.ellipse(w*0.59,h*0.42,w*0.032,h*0.021,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#fff';
+  c.beginPath(); c.arc(w*0.402,h*0.413,w*0.011,0,Math.PI*2); c.fill();
+  c.beginPath(); c.arc(w*0.582,h*0.413,w*0.011,0,Math.PI*2); c.fill();
+  c.strokeStyle=p.hair; c.lineWidth=Math.max(1.4,w*0.022);
+  c.beginPath(); c.moveTo(w*0.35,h*0.37); c.lineTo(w*0.46,h*0.365); c.moveTo(w*0.54,h*0.365); c.lineTo(w*0.65,h*0.37); c.stroke();
+  c.strokeStyle=p.f?'#a8555d':'#7c4e46'; c.lineWidth=Math.max(1.8,w*0.02);
+  c.beginPath(); c.moveTo(w*0.43,h*0.57); c.quadraticCurveTo(w*0.5,h*0.59,w*0.57,h*0.57); c.stroke();
+  if(p.glasses){
+    c.strokeStyle='#0f172a'; c.lineWidth=Math.max(1.5,w*0.02);
+    c.strokeRect(w*0.33,h*0.385,w*0.14,h*0.075); c.strokeRect(w*0.53,h*0.385,w*0.14,h*0.075);
+    c.beginPath(); c.moveTo(w*0.47,h*0.42); c.lineTo(w*0.53,h*0.42); c.stroke();
+  }
+  c.fillStyle=p.hair; c.beginPath(); c.ellipse(w/2,h*0.26,w*0.24,h*0.14,0,Math.PI,Math.PI*2); c.fill();
+  if(p.cap){ c.fillStyle='#0f172a'; c.beginPath(); c.ellipse(w/2,h*0.21,w*0.25,h*0.1,0,Math.PI,Math.PI*2); c.fill(); c.fillRect(w*0.23,h*0.21,w*0.54,h*0.05); }
+}
+
+/* Lock Screen Wallpaper Canvas containing REAL visual clues for PIN deduction */
+function drawLockWallpaper(cv, caseObj){
+  var w=cv.width, h=cv.height, c=cv.getContext('2d');
+  var g=c.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#131c2e'); g.addColorStop(0.55,'#0a0f18'); g.addColorStop(1,'#1c1610');
+  c.fillStyle=g; c.fillRect(0,0,w,h);
+  // Subtle night bokeh
+  for(var i=0;i<14;i++){
+    c.fillStyle=i%2?'rgba(245,158,11,.12)':'rgba(56,189,248,.08)';
+    c.beginPath(); c.arc((i*67)%w,(i*91)%h,18+(i*11)%42,0,Math.PI*2); c.fill();
+  }
+  // Sticky note / coaster clue embedded near upper-middle area
+  c.save();
+  c.translate(w*0.5, 298);
+  c.rotate(-0.03);
+  c.fillStyle='rgba(250,204,21,.92)';
+  c.shadowColor='rgba(0,0,0,.6)'; c.shadowBlur=16;
+  c.fillRect(-156,-42,312,84);
+  c.shadowBlur=0;
+  c.fillStyle='#713f12'; c.font='bold 11px sans-serif'; c.textAlign='center';
+  c.fillText(caseObj.wpLabel || 'GHI CHÚ MỞ KHÓA', 0, -18);
+  c.fillStyle='#0f172a'; c.font='bold 13.5px monospace';
+  var lines = String(caseObj.wpClue||'').split('\n');
+  lines.forEach(function(ln, idx){ c.fillText(ln, 0, 4 + idx*19); });
+  c.restore();
+}
+
+/* Evidence Photo Renderer with real pixel-level layers (R/G/B, UV 365nm, ELA heatmap) */
+function drawEvidencePhoto(cv, pid, opts){
+  opts = opts || {};
+  var bright = Number(opts.bright||0), contrast = Number(opts.contrast||0);
+  var ch = opts.channel||'all', invert=!!opts.invert, uv=!!opts.uv, ela=!!opts.ela;
+  var w=cv.width, h=cv.height;
+  var base=document.createElement('canvas'); base.width=w; base.height=h;
+  var c=base.getContext('2d');
+  var uCv=document.createElement('canvas'); uCv.width=w; uCv.height=h;
+  var u=uCv.getContext('2d');
+
+  if(pid==='v1_rooftop'){
+    c.fillStyle='#090d14'; c.fillRect(0,0,w,h);
+    c.fillStyle='#1c2533'; c.fillRect(0,h*0.62,w,h*0.38);
+    c.fillStyle='#ef4444'; c.beginPath(); c.arc(20,20,4,0,Math.PI*2); c.fill();
+    c.fillStyle='#e2e8f0'; c.font='bold 11px monospace'; c.fillText('ROOFTOP B3 • CAM',30,24);
+    c.fillStyle='#1e293b'; c.fillRect(w*0.58,10,124,22);
+    c.fillStyle='#fff'; c.font='bold 12px monospace'; c.fillText('02:15:04',w*0.63,25);
+    c.fillStyle='#64748b'; c.font='10px monospace'; c.fillText('EXIF GỐC: 01:42 (LỆCH 80m)',14,h-14);
+  } else if(pid==='v1_receipt'){
+    c.fillStyle='#0f141c'; c.fillRect(0,0,w,h);
+    c.fillStyle='#ebe6db'; c.fillRect(w*0.16,h*0.06,w*0.68,h*0.88);
+    c.fillStyle='#1f2937'; c.font='bold 11.5px monospace'; c.fillText('CAFE B3 - HOA DON',w*0.24,h*0.18);
+    c.font='10px monospace'; c.fillText('03/10  01:38  #418',w*0.22,h*0.28);
+    c.fillText('1x Americano   35.000',w*0.21,h*0.39);
+    // Faint Red-channel ink
+    c.fillStyle='rgb(235,198,198)'; c.font='bold 14px monospace';
+    c.fillText('KENH-A / 1844',w*0.25,h*0.68);
+    u.fillStyle='#f472b6'; u.font='bold 14px monospace'; u.fillText('KENH-A / 1844',w*0.25,h*0.68);
+  } else if(pid==='v2_fridge'){
+    c.fillStyle='#0e1720'; c.fillRect(0,0,w,h);
+    c.fillStyle='#1e293b'; c.fillRect(w*0.2,h*0.15,w*0.6,h*0.7);
+    c.fillStyle='#e2e8f0'; c.font='bold 11px monospace'; c.fillText('TU LANH LAB C201',w*0.26,h*0.26);
+    c.fillStyle='rgb(18,32,68)'; // Isolated on Blue channel
+    c.font='bold 18px monospace'; c.fillText('LO #C-14',w*0.32,h*0.58);
+    u.fillStyle='#38bdf8'; u.font='bold 18px monospace'; u.fillText('LO #C-14',w*0.32,h*0.58);
+  } else if(pid==='v2_signin'){
+    c.fillStyle='#e5e7eb'; c.fillRect(0,0,w,h);
+    c.fillStyle='#111827'; c.font='bold 12px monospace'; c.fillText('SO DANG KY LAB C201',24,28);
+    c.font='10.5px monospace'; c.fillText('18:00  Truong Bao Ngoc',24,62);
+    c.fillText('19:12  [BI TAY XOA]',24,102);
+    u.fillStyle='#a855f7'; u.font='bold 15px monospace'; u.fillText('19:12 LE MINH HA',24,132);
+  } else if(pid==='v3_bumper'){
+    c.fillStyle='#0b0f17'; c.fillRect(0,0,w,h);
+    c.fillStyle='#1B2E4B'; c.fillRect(w*0.15,h*0.25,w*0.7,h*0.5);
+    c.fillStyle='#cbd5e1'; c.font='bold 11px monospace'; c.fillText('VUN SON CAN XE: #1B2E4B',w*0.18,h*0.86);
+    u.fillStyle='#60a5fa'; u.font='bold 14px monospace'; u.fillText('NAVY BLUE - KHONG PHAI TRANG',w*0.09,h*0.48);
+  } else if(pid==='v3_repair'){
+    c.fillStyle='#f1f5f9'; c.fillRect(0,0,w,h);
+    c.fillStyle='#0f172a'; c.font='bold 12px monospace'; c.fillText('PHIEU SUA CHUA HAI AU',24,30);
+    c.fillText('NGAY: 2026-10-03',24,78);
+    c.fillStyle='#94a3b8'; c.font='10px monospace'; c.fillText('Goc bi sua: 2026-10-05',24,118);
+  } else if(pid==='v4_balcony'){
+    c.fillStyle='#0a0f18'; c.fillRect(0,0,w,h);
+    c.fillStyle='#1e293b'; c.fillRect(0,h*0.6,w,h*0.4);
+    c.fillStyle='#cbd5e1'; c.font='bold 11px monospace'; c.fillText('LAN CAN 1408 -> 1409 (0.9m)',18,28);
+    u.fillStyle='#34d399'; u.font='bold 15px monospace'; u.fillText('VET SILICONE HUYNH QUANG',22,h*0.52);
+  } else if(pid==='v6_trophy'){
+    c.fillStyle='#111827'; c.fillRect(0,0,w,h);
+    c.fillStyle='#334155'; c.beginPath(); c.arc(w/2,h*0.5,58,0,Math.PI*2); c.fill();
+    c.fillStyle='#e2e8f0'; c.font='bold 11px monospace'; c.fillText('HOI THAO 2024',w*0.32,26);
+    c.fillStyle='rgb(65,30,30)'; c.font='bold 18px monospace'; c.fillText('BADGE: DV-001',w*0.26,h*0.54);
+    u.fillStyle='#f472b6'; u.font='bold 18px monospace'; u.fillText('BADGE: DV-001',w*0.26,h*0.54);
+  } else {
+    c.fillStyle='#121824'; c.fillRect(0,0,w,h);
+    c.fillStyle='#94a3b8'; c.font='bold 13px monospace'; c.fillText('FORENSIC PLATE',w*0.28,h*0.5);
+  }
+
+  var img=c.getImageData(0,0,w,h), d=img.data;
+  var cf=(259*(contrast+255))/(255*(259-contrast));
+  for(var i=0;i<d.length;i+=4){
+    var r=d[i]+bright*1.3, g=d[i+1]+bright*1.3, b=d[i+2]+bright*1.3;
+    r=cf*(r-128)+128; g=cf*(g-128)+128; b=cf*(b-128)+128;
+    if(invert){ r=255-r; g=255-g; b=255-b; }
+    if(ch==='r'){ g=0; b=0; } else if(ch==='g'){ r=0; b=0; } else if(ch==='b'){ r=0; g=0; }
+    if(ela){
+      var px=(i/4)%w, py=Math.floor((i/4)/w);
+      var hit=(pid==='v1_rooftop' && px>w*0.55 && py<40) || (pid==='v3_repair' && py>60 && py<90);
+      if(hit){ r=255; g=40; b=40; } else { r*=0.32; g*=0.32; b*=0.95; }
+    }
+    d[i]=Math.max(0,Math.min(255,r));
+    d[i+1]=Math.max(0,Math.min(255,g));
+    d[i+2]=Math.max(0,Math.min(255,b));
+  }
+  var out=cv.getContext('2d');
+  out.putImageData(img,0,0);
+  if(uv){
+    out.save(); out.globalCompositeOperation='screen'; out.drawImage(uCv,0,0); out.restore();
+  }
+}
+
+/* =====================================================================
+   4. G-SEARCH INDEX (42+ VIETNAMESE FORENSIC RECORDS)
+   ===================================================================== */
+var SEARCH_DB = [
+  {kw:'bachhop', t:'Thông báo mật khẩu mẫu Cổng SV BHU', u:'bhu.edu.vn/guide', s:'Gợi ý đổi mật khẩu theo Caesar +3: mỗi chữ cái dịch tiến 3 vị trí trong bảng chữ cái A-Z.'},
+  {kw:'azide', t:'Sodium Azide (NaN3) — Độc chất hóa học phòng Lab', u:'tox.bhu.edu.vn/azide', s:'Không màu, dễ tan trong trà nóng. Gây hôn mê sâu trong 20-35 phút, dễ bị nhầm với thuốc an thần nhẹ.'},
+  {kw:'algor mortis', t:'Algor Mortis — Ảnh hưởng nhiệt độ phòng tới giờ tử vong', u:'phapy.vn/algor-mortis', s:'Hạ nhiệt độ điều hòa xuống 16°C làm thi thể nguội nhanh hơn, đẩy ước tính giờ tử vong lùi khoảng 2 giờ!'},
+  {kw:'10.42.8.19', t:'Cấp phát IP tĩnh phòng Lab B3', u:'it.bhu.edu.vn/dhcp', s:'Địa chỉ 10.42.8.19 thuộc máy trạm của Trợ lý Lab Vũ Trọng Nghĩa.'},
+  {kw:'192.168.44', t:'Subnet nội bộ khuôn viên Đại học Bắc Hà', u:'it.bhu.edu.vn/subnet', s:'Dải IP 192.168.44.x chỉ cấp cho thiết bị kết nối trực tiếp trong khuôn viên trường, KHÔNG phải sân bay Nội Bài.'},
+  {kw:'tram 7', t:'Trạm Xử Lý Số 7 — Bãi tập kết Hải Âu', u:'maps.vn/tram7', s:'Kho bãi kín cách Đường Ven Sông KM 4.2 khoảng 6.4 km về phía Bắc.'},
+  {kw:'29h-8941', t:'Tra cứu biển số xe 29H-8941', u:'fleet.haiau.vn/8941', s:'SUV màu xanh navy (#1B2E4B), phân công cho Giám đốc vận hành Đoàn Gia Bảo.'},
+  {kw:'kho-c3', t:'Kho lạnh C3 — Khu vực phía Đông', u:'biz.vn/kho-c3', s:'Thuê bởi Cty Tư Vấn Sao Bắc (đứng tên người thân kiểm toán trưởng Tô Thị Lan Anh).'},
+  {kw:'sao bac', t:'Hồ sơ đăng ký Cty Tư Vấn Sao Bắc', u:'dkkd.gov.vn/saobac', s:'Công ty vỏ bọc chuyên nhận thanh toán chuyển khoản vòng qua 3 giao dịch nhỏ 10.000đ.'},
+  {kw:'7f:3c:9a:02:e1', t:'Dấu vân tay chứng chỉ TLS Master Trust', u:'sec.bhu.edu.vn/tls', s:'Chứng chỉ 7F:3C:9A:02:E1 được cấp duy nhất cho máy chủ nội bộ do GS. TS. Đỗ Thế Vinh quản trị!'},
+  {kw:'dv-001', t:'Mã thẻ quản trị DV-001', u:'bhu.edu.vn/dv001', s:'Ký duyệt truy cập các phòng P409, C201, Trạm 7, căn hộ 1409 và KHO-C3.'},
+  {kw:'caesar', t:'Bảng tham chiếu mật mã Caesar', u:'cipher.vn/caesar', s:'Dịch chuyển mỗi ký tự theo số bước cố định (VD: +3 thì B->E, A->D).'},
+  {kw:'vigenere', t:'Nguyên tắc giải mã Vigenère', u:'cipher.vn/vigenere', s:'Dùng từ khóa lặp lại để trừ độ dịch từng ký tự tương ứng.'},
+  {kw:'atbash', t:'Bảng đối xứng Atbash (A↔Z)', u:'cipher.vn/atbash', s:'G↔T, I↔R, Z↔A, N↔M.'},
+  {kw:'polybius', t:'Lưới Polybius 5x5', u:'cipher.vn/polybius', s:'Hàng trước cột sau (I/J = 24). VD: 11 55 24 14 15 = AZIDE.'},
+  {kw:'morse', t:'Bảng mã Morse cơ bản', u:'cipher.vn/morse', s:'.--. (P) ....- (4) ----- (0) ----. (9) = P409.'},
+  {kw:'077', t:'Cảnh báo sao chép thẻ từ #077', u:'ktx.bhu.edu.vn/077', s:'Thẻ #077 của Phạm Thảo Vy báo mất tối 02/10 nhưng vẫn phát sinh lượt quẹt P409.'},
+  {kw:'melatonin', t:'Melatonin 0.5mg (OTC)', u:'duoc.vn/melatonin', s:'Thực phẩm hỗ trợ giấc ngủ không kê đơn, hoàn toàn vô hại ở liều thường.'},
+  {kw:'1409', t:'Căn hộ 1409 — Emerald Tower', u:'emerald.vn/1409', s:'Căn hộ Airbnb bỏ trống liền kề căn 1408, cách nhau lan can 0.9m.'},
+  {kw:'ntp', t:'Độ lệch đồng hồ NTP -14s', u:'sec.bhu.edu.vn/ntp', s:'Cụm máy chủ Kênh Trắng đồng bộ độ lệch thời gian -14 giây so với giờ chuẩn.'},
+  {kw:'02488009911', t:'Đường dây trực Node 00', u:'c02.gov.vn/node00', s:'Số nội bộ khẩn cấp dẫn trực tiếp tới người điều hành dự án Kênh Trắng.'}
+];
+
+/* =====================================================================
+   5. ALL 6 VERIFIED INTERCONNECTED CASES
+   ===================================================================== */
+var CASES = [
+  {
+    id:'c1', num:1, title:'Tin Nhắn Lúc 02:17', owner:'Nguyễn Minh Quân', time:'02:17', date:'Thứ Bảy, 03/10/2026',
+    pin:'4829', wpLabel:'MẬT MÃ THIẾT BỊ', wpClue:'PIN = (Tầng × 1000)\n+ Số phòng − Số lần đổi ca',
+    pinHint:'Tầng 4 × 1000 + phòng 830 − 1 lần đổi ca = ?',
+    ice:'Nguyễn Minh Quân | MSSV: 220419 | Phòng KTX: B4-830 (Tầng 4) | Liên hệ: Đức Anh.',
+    brief:'Nguyễn Minh Quân bị dàn dựng rơi từ sân thượng B3 lúc 02:15. Kiểm tra EXIF ảnh, hóa đơn Kênh Đỏ, lọc ghi âm Morse P409, đăng nhập Cổng BHU và đối chiếu IP DHCP.',
+    notis:[
+      {app:'Quản lý KTX', txt:'Chìa khóa phòng B4-830 chưa trả từ 22:00.'},
+      {app:'Đức Anh', txt:'Tối nay đổi ca 1 lần nữa nhé, chốt phòng 830 tầng 4.'}
+    ],
+    portal:{ id:'220419', pass:'EDFKKRS', hint:'ID = 220419. Pass = Caesar +3 của "BACHHOP" (xem Ghi chú).' },
+    contacts:[
+      {id:'nghia', name:'Vũ Trọng Nghĩa', idCode:'LAB-09', phone:'0912001019', role:'Trợ lý Lab B3', plate:'—', note:'IP tĩnh: 10.42.8.19.'},
+      {id:'vy',    name:'Phạm Thảo Vy',   idCode:'SV-077', phone:'0912000077', role:'Chủ thẻ #077 (Red Herring)', plate:'—', note:'Có giao dịch cửa hàng 24h cách 1.4km.'},
+      {id:'lam',   name:'Đỗ Hoàng Lâm',   idCode:'SV-112', phone:'0912000112', role:'Bạn cùng lớp (Red Herring)', plate:'—', note:'Đã hoàn tiền laptop lúc 22:30.'}
+    ],
+    calls:[
+      {num:'0912000077', who:'Phạm Thảo Vy', lines:['Em mất thẻ #077 từ chiều rồi anh ơi!','Lúc 02:02 em đang ở cửa hàng 24h cách trường 1.4km, có hóa đơn V-Pay #88412!']},
+      {num:'0912001019', who:'Vũ Trọng Nghĩa', lines:['Tôi không hề biết về IP 10.42.8.19 gửi email trả thẻ đâu!']}
+    ],
+    messages:[
+      {id:'m1', who:'Đỗ Hoàng Lâm', cid:'lam', unread:1, msgs:[
+        {d:'in', t:'21:10', x:'Mày làm hỏng laptop tao thì đền đi!'},
+        {d:'out', t:'22:30', x:'Đã chuyển đủ 12tr rồi nhé.'}
+      ]},
+      {id:'m2', who:'Nhóm Lớp K66', cid:'quan', unread:1, msgs:[
+        {d:'sys', t:'02:17', x:'[MÁY QUÂN] Tạm biệt mọi người.'}
+      ], reply:{ btn:'Chất vấn log Screen Time 02:17!', res:'3 lần FaceID thất bại rồi mở Tin nhắn đúng 4 giây lúc 02:17!' }}
+    ],
+    social:[
+      {u:'thaovy.bhu', cid:'vy', loc:'Cửa hàng 24h (cách 1.4km)', t:'02:04', x:'Đói quá ghé mua mì!', orig:'Đói quá!', likes:45, cmt:'Xác nhận ngoại phạm lúc 02:02-02:05.'}
+    ],
+    portalLogs:[
+      {t:'02:02', who:'Thẻ #077 (Bị sao chép)', g:'Phòng P409'},
+      {t:'02:10', who:'10.42.8.19 (Nghĩa)', g:'Máy chủ đề thi Lab B3'}
+    ],
+    maps:[
+      {x:80,y:120,lbl:'Cửa hàng 24h',note:'Vy ở đây 02:02 (1.4km).'},
+      {x:220,y:85,lbl:'P409 / B3',note:'Hiện trường thật & Wi-Fi 01:58.'}
+    ],
+    photos:[
+      {id:'v1_rooftop', title:'Đêm cuối (Sân thượng B3)', exif:'Software: Photoshop • EXIF: 01:42 • GPS lệch 80m', note:'Bật ELA để thấy ô giờ 02:15 bị ghép!'},
+      {id:'v1_receipt', title:'Hóa đơn quán Cafe', exif:'iPhone 15 Pro • 01:38', note:'Tách Kênh Đỏ (R) để lộ KÊNH-A / 1844.'}
+    ],
+    memos:[
+      {name:'Hành lang 02:01', mode:'morse', seq:'.--. ....- ----- ----.', raw:'[Nhiễu cao tần] .--. ....- ----- ----.', clean:'Morse giải mã = P409 (phòng gây án thật)!'}
+    ],
+    emails:[
+      {folder:'Hộp thư đến', from:'admin@bhu.edu.vn', subj:'Đã tìm thấy thẻ #077', hdr:'X-Originating-IP: 10.42.8.19\nSPF: FAIL | Skew: +0000', body:'Có người trả lại thẻ #077 tại sảnh.'}
+    ],
+    notes:[
+      {t:'Gợi ý Cổng SV', pin:'', b:'Mật khẩu cổng SV = Caesar +3 của BACHHOP.'}
+    ],
+    vpay:[
+      {t:'02:02', to:'Cửa hàng 24h (#88412)', amt:'-45.000đ', memo:'Vy ngoại phạm', hash:'A19C8F02'},
+      {t:'22:30', to:'Đỗ Hoàng Lâm', amt:'-12.000.000đ', memo:'Hoàn tiền laptop', hash:'B22D1A90'}
+    ],
+    files:[
+      {name:'dhcp_leases.csv', pin:'', body:'10.42.8.19,LAB-B3-TERM09,Vũ Trọng Nghĩa\n10.42.8.20,LAB-B3-TERM10,Admin'},
+      {name:'evidence_01.zip', pin:'1844', body:'MASTER FRAGMENT K1 = 18\nTLS Fingerprint: 7F:3C:9A:02:E1'}
+    ],
+    calendar:[{t:'03/10 01:58', e:'Trực Lab B3 — đổi ca 1 lần'},{t:'03/10 02:17', e:'3 lần FaceID lỗi -> SMS 4s'}],
+    settingsLog:{ wifi:['01:58 WIFI_LAB_B3_5G'], bt:['02:03 Nghia-Laptop (Ping)'], screen:['02:17 Tin nhắn (4 giây) — 3 lỗi FaceID'] },
+    keyEv:[{id:'dhcp_ip',lbl:'DHCP IP 10.42.8.19 (Nghĩa)'},{id:'ex_rooftop',lbl:'EXIF/ELA ảnh sân thượng 01:42'},{id:'vpay_vy',lbl:'V-Pay #88412 ngoại phạm Vy'},{id:'p409_morse',lbl:'Morse ghi âm P409'}],
+    indict:{
+      culprit:'Vũ Trọng Nghĩa',
+      motive:'Che giấu đường dây tuồn đề thi và sửa nhật ký máy chủ Lab',
+      method:'Dàn dựng tự tử ở sân thượng B3 sau khi xử lý tại P409',
+      forgery:'Thẻ #077 bị sao chép; IP trùng DHCP của Nghĩa (10.42.8.19)',
+      time:'02:02 - 02:12',
+      ev:['dhcp_ip','ex_rooftop']
+    },
+    hints:[
+      'Tầng 1: PIN = 4×1000 + 830 − 1. Kiểm tra mục Ảnh (ELA & Kênh Đỏ) và Ghi âm.',
+      'Tầng 2: Giải Morse P409, tra IP 10.42.8.19 trong dhcp_leases.csv & mở evidence_01.zip bằng mã 1844.',
+      'Tầng 3: PIN=4829 | Portal=220419/EDFKKRS | Hung thủ: Vũ Trọng Nghĩa | 02:02 - 02:12.'
+    ],
+    fragment:{k:'K1',val:'18'},
+    epilogue:'Vũ Trọng Nghĩa sa lưới. Mảnh khóa K1 = 18 và chứng chỉ TLS 7F:3C:9A:02:E1 đã được lưu.'
+  },
+
+  {
+    id:'c2', num:2, title:'Giọt Độc Vô Hình', owner:'PGS. Trần Hải Đăng', time:'19:45', date:'Chủ Nhật, 04/10/2026',
+    pin:'7315', wpLabel:'LÓT LY PHÒNG LAB', wpClue:'N • Li • P\n(Số hiệu nguyên tử Z)',
+    pinHint:'N=7, Li=3, P=15 → ghép lại là 7315.',
+    ice:'PGS. Trần Hải Đăng | GV108 | Khoa Hóa học C201.',
+    brief:'Trà ô long bị đầu độc lúc 19:45. Tách kênh Xanh dương (B) ảnh tủ lạnh, bật UV tờ đăng ký Lab, giải Polybius từ V-Pay và đảo ngược ghi âm DTMF.',
+    notis:[{app:'Nhắc nhở', txt:'Đổi mã sang số hiệu nguyên tử (Z) của 3 ký hiệu trên lót ly.'}],
+    portal:{ id:'GV108', pass:'AZIDE', hint:'ID = GV108 | Pass = AZIDE (từ V-Pay Polybius 11 55 24 14 15).' },
+    contacts:[
+      {id:'ha', name:'Lê Minh Hà', idCode:'GV-109', phone:'0913002011', role:'Đồng chủ nhiệm', plate:'—', note:'AirPods_MinhHa ping lúc 19:13.'},
+      {id:'huy', name:'Nguyễn Gia Huy', idCode:'SV-204', phone:'0913002204', role:'Sinh viên (Red Herring)', plate:'—', note:'Mua melatonin 0.5mg vô hại.'}
+    ],
+    calls:[{num:'0913002011', who:'Lê Minh Hà', lines:['Tôi đang ở sân bay Nội Bài từ 18:00 rồi! (IP email lại báo 192.168.44.x?)']}],
+    messages:[{id:'m2_1', who:'Lê Minh Hà', cid:'ha', unread:1, msgs:[{d:'in', t:'19:00', x:'Em gửi thư từ sân bay rồi thầy nhé.'}]}],
+    social:[{u:'minhha.chem', cid:'ha', loc:'Sân bay Nội Bài (?)', t:'19:20', x:'Đợi bay!', orig:'Đang ở Lab C201', likes:18, cmt:'Lịch sử chỉnh sửa bài đăng tố cáo!'}],
+    portalLogs:[{t:'19:12', who:'Lê Minh Hà', g:'Cửa Lab C201'}],
+    maps:[{x:220,y:85,lbl:'Lab C201',note:'IP 192.168.44.x tại trường.'}],
+    photos:[
+      {id:'v2_fridge', title:'Tủ lạnh Lab C201', exif:'19:14', note:'Tách Kênh Xanh dương (B) để lộ lọ #C-14.'},
+      {id:'v2_signin', title:'Tờ đăng ký Lab', exif:'Scan gốc', note:'Bật Đèn UV 365nm để lộ 19:12 Lê Minh Hà.'}
+    ],
+    memos:[{name:'Chime_1913', mode:'dtmf', seq:'8246', raw:'Chuỗi DTMF đảo ngược: 8-2-4-6', clean:'Đảo ngược lại = 6428 (mở grant_audit.zip)!'}],
+    emails:[{folder:'Hộp thư đến', from:'minhha@bhu.edu.vn', subj:'Xin lỗi gửi từ sân bay Nội Bài', hdr:'X-Originating-IP: 192.168.44.18 (Campus Subnet!)', body:'Em ra sân bay rồi ạ.'}],
+    notes:[{t:'Bản nháp', pin:'', b:'Kiểm tra lại bản chuyển tiền Polybius: 11 55 24 14 15.'}],
+    vpay:[
+      {t:'18:40', to:'Cty Vật Tư An Nam', amt:'-9.500.000đ', memo:'11 55 24 14 15', hash:'C44A10F2'},
+      {t:'18:20', to:'Hiệu thuốc (Huy)', amt:'-65.000đ', memo:'Melatonin 0.5mg', hash:'D11E88A0'}
+    ],
+    files:[
+      {name:'lab_tox_raw.csv', pin:'', body:'Compound: Sodium Azide (NaN3), Vial: #C-14'},
+      {name:'grant_audit.zip', pin:'6428', body:'Tham ô quỹ 420tr VND\nMASTER FRAGMENT K2 = 09\nTLS: 7F:3C:9A:02:E1'}
+    ],
+    calendar:[{t:'04/10 19:13', e:'AirPods_MinhHa kết nối gần máy'}],
+    settingsLog:{ wifi:['19:12 WIFI_LAB_C201'], bt:['19:13 AirPods_MinhHa'], screen:['19:15 Khóa màn hình'] },
+    keyEv:[{id:'ip_ha',lbl:'IP 192.168.44.x bác bỏ sân bay'},{id:'azide_pay',lbl:'V-Pay Polybius AZIDE'},{id:'uv_signin',lbl:'UV 19:12 Lê Minh Hà'},{id:'bt_ha',lbl:'Bluetooth AirPods_MinhHa'}],
+    indict:{
+      culprit:'Lê Minh Hà',
+      motive:'Che giấu tham ô quỹ đề tài 420 triệu đồng',
+      method:'Đầu độc Sodium Azide (#C-14) vào trà ô long',
+      forgery:'Email giả mạo vị trí sân bay (IP 192.168.44.x)',
+      time:'19:12 - 19:20',
+      ev:['ip_ha','azide_pay']
+    },
+    hints:[
+      'Tầng 1: PIN = Z(N)=7, Z(Li)=3, Z(P)=15 -> 7315.',
+      'Tầng 2: Polybius 11 55 24 14 15 = AZIDE. Reverse DTMF 8246 -> 6428 mở grant_audit.zip.',
+      'Tầng 3: Hung thủ: Lê Minh Hà | 19:12 - 19:20 | Cặp chứng cứ IP + AZIDE.'
+    ],
+    fragment:{k:'K2',val:'09'},
+    epilogue:'Lê Minh Hà bị khởi tố. Mảnh khóa K2 = 09 trùng khớp TLS 7F:3C:9A:02:E1.'
+  },
+
+  {
+    id:'c3', num:3, title:'Chuyến Xe Đêm 03:40', owner:'Phạm Duy Tân', time:'03:40', date:'Thứ Hai, 05/10/2026',
+    pin:'2691', wpLabel:'PHÓNG VIÊN ĐIỀU TRA', wpClue:'PIN = đảo ngược 4 số cuối\nhotline tòa soạn',
+    pinHint:'Số trực 024-3912-1962 → đảo ngược 1962 = 2691.',
+    ice:'Phạm Duy Tân | Nhà báo điều tra | Theo dấu Kênh Trắng.',
+    brief:'Vụ đâm bỏ chạy KM 4.2 Đường Ven Sông lúc 03:40. Soi sơn xanh navy (#1B2E4B), quét QR phiếu gửi xe, giải Atbash GIZN 7 và bật ELA hóa đơn sửa xe.',
+    notis:[{app:'Tòa Soạn', txt:'Khẩn: gọi lại số trực 024-3912-1962 trước 4h.'}],
+    portal:{ id:'FLT03', pass:'TRAM7', hint:'ID = FLT03 | Pass = TRAM7 (Atbash của GIZN 7).' },
+    contacts:[
+      {id:'bao', name:'Đoàn Gia Bảo', idCode:'HA-01', phone:'0914008941', role:'GĐ Logistics Hải Âu', plate:'29H-8941', note:'SUV xanh navy.'},
+      {id:'duc_tx', name:'Hoàng Văn Đức', idCode:'TX-881', phone:'0914000881', role:'Tài xế xe trắng (Red Herring)', plate:'29C-881', note:'GPS đổ xăng cách 2.6km.'}
+    ],
+    calls:[{num:'0914008941', who:'Đoàn Gia Bảo', lines:['Xe tôi không đi qua KM 4.2! Phiếu sửa xe ngày 2026-10-03 rõ ràng!']}],
+    messages:[{id:'m3_1', who:'Cao Minh Thư', cid:'thu', unread:1, msgs:[{d:'in', t:'03:50', x:'Kiểm tra mã QR trên phiếu bãi B2-WEST!'}]}],
+    social:[{u:'giabao.haiau', cid:'bao', loc:'Hải Âu', t:'04:10', x:'Đang ngủ say.', orig:'Vừa ra khỏi Trạm 7', likes:9, cmt:'Tốc độ 64 km/h qua Trạm Thu Phí Bắc.'}],
+    portalLogs:[{t:'03:46', who:'SUV 29H-8941 (Đoàn Gia Bảo)', g:'Trạm Thu Phí Bắc (64 km/h)'}],
+    maps:[{x:120,y:120,lbl:'KM 4.2',note:'Va chạm 03:40.'},{x:260,y:70,lbl:'Trạm 7',note:'Xe 29H-8941 rời 03:54.'}],
+    photos:[
+      {id:'v3_bumper', title:'Vụn sơn xanh navy', exif:'Macro Forensic', note:'Màu #1B2E4B — không phải xe tải trắng!'},
+      {id:'v3_repair', title:'Phiếu sửa chữa Hải Âu', exif:'Edited', note:'Bật ELA để lộ ngày bị sửa 2026-10-03 / 2026-10-05!'}
+    ],
+    memos:[{name:'ETC_Chime_0346', mode:'morse', seq:'.---- .----', raw:'Lane 04 / SUV class — 03:46', clean:'Khớp SUV 29H-8941 đi 6.4km trong 6 phút (64 km/h).'}],
+    emails:[{folder:'Hộp thư đến', from:'fleet@haiau.vn', subj:'QR Phiếu bãi xe', hdr:'NTP Drift: -14s', body:'Mã quét QR: LOT: B2-WEST | EXIT: 03:54 | PLATE: 29H-8941'}],
+    notes:[{t:'Nơi cất xe', pin:'', b:'Atbash: GIZN 7 -> ?'}],
+    vpay:[{t:'03:46', to:'Trạm Thu Phí Bắc (ETC)', amt:'-35.000đ', memo:'29H-8941', hash:'E77B2C11'}],
+    files:[
+      {name:'gps_truck_881.csv', pin:'', body:'03:39-03:46,Fuel Station,2.6km away'},
+      {name:'dispatch_archive.zip', pin:'TRAM7', body:'MASTER FRAGMENT K3 = 17\nNTP Drift: -14s'}
+    ],
+    calendar:[{t:'05/10 03:46', e:'Qua Trạm Thu Phí Bắc (64 km/h)'}],
+    settingsLog:{ wifi:['03:54 HAIAU_B2'], bt:['—'], screen:['03:56 Gọi khẩn'] },
+    keyEv:[{id:'qr_plate',lbl:'QR phiếu xe 29H-8941'},{id:'ela_rep',lbl:'ELA phiếu sửa xe bị giả ngày'},{id:'paint',lbl:'Sơn xanh navy #1B2E4B'}],
+    indict:{
+      culprit:'Đoàn Gia Bảo',
+      motive:'Bịt miệng nhà báo điều tra đường dây Kênh Trắng',
+      method:'Đâm xe SUV 29H-8941 bỏ chạy lúc 03:40',
+      forgery:'Giả mạo ngày phiếu sửa xe 2026-10-03 & đổ cho xe tải trắng',
+      time:'03:40 - 03:46',
+      ev:['qr_plate','ela_rep']
+    },
+    hints:[
+      'Tầng 1: PIN = đảo ngược 1962 -> 2691.',
+      'Tầng 2: Atbash GIZN 7 = TRAM 7. Quét QR trong app Camera.',
+      'Tầng 3: Hung thủ: Đoàn Gia Bảo | 03:40 - 03:46 | Cặp QR + ELA.'
+    ],
+    fragment:{k:'K3',val:'17'},
+    epilogue:'Đoàn Gia Bảo nhận tội. Mảnh khóa K3 = 17 và NTP drift -14s khớp vụ 1 & 2.'
+  },
+
+  {
+    id:'c4', num:4, title:'Căn Hộ 1408 — Phòng Kín', owner:'Ngô Khánh Linh', time:'21:58', date:'Thứ Ba, 06/10/2026',
+    pin:'3579', wpLabel:'NGÔ KHÁNH LINH', wpClue:'4 số lẻ nối tiếp từ\n(Tuổi năm 2026 − 20)',
+    pinHint:'Sinh 2003 -> 23 tuổi -> 23-20 = 3 -> 3579.',
+    ice:'Ngô Khánh Linh | Năm sinh: 2003 | Căn hộ 1408 Emerald Tower.',
+    brief:'Phòng kín khóa chốt trong. Soi log smartlock_1408.log, tìm hiểu Algor Mortis trên G-Search, bật UV ban công 1408->1409 và giải Vigenère MIAJZVT (key LINH).',
+    notis:[{app:'SmartHome', txt:'Điều hòa 1408 tự hạ xuống 16°C lúc 21:58.'}],
+    portal:{ id:'EMR1408', pass:'BANCONG', hint:'ID = EMR1408 | Pass = BANCONG (Vigenère).' },
+    contacts:[
+      {id:'khanh', name:'Phan Quốc Khánh', idCode:'KT-04', phone:'0915001409', role:'Kỹ sư tòa nhà', plate:'—', note:'Có mã Maintenance Override.'},
+      {id:'minh', name:'Đặng Nhật Minh', idCode:'EX-01', phone:'0915000011', role:'Bạn trai cũ (Red Herring)', plate:'—', note:'Có vé xem phim 21:00-23:10.'}
+    ],
+    calls:[{num:'0915001409', who:'Phan Quốc Khánh', lines:['Tôi không hề sang căn 1409! Điều hòa hạ 16°C chỉ là lỗi phần mềm!']}],
+    messages:[{id:'m4_1', who:'Bùi Thảo Nguyên', cid:'linh', unread:1, msgs:[{d:'in', t:'21:10', x:'Shop giao 2 đôi đũa lên 1408.'}]}],
+    social:[{u:'nhatminh.ex', cid:'minh', loc:'CGV', t:'21:15', x:'Đang xem phim.', orig:'CGV', likes:12, cmt:'Ngoại phạm rõ ràng 21:00-23:10.'}],
+    portalLogs:[{t:'21:58', who:'Tablet Phan Quốc Khánh', g:'Remote AC 16°C (Algor Mortis)'}],
+    maps:[{x:200,y:90,lbl:'Emerald 1408/1409',note:'Lan can cách nhau 0.9m.'}],
+    photos:[{id:'v4_balcony', title:'Ban công 1408 -> 1409', exif:'22:02', note:'Bật Đèn UV 365nm để lộ vệt silicone!'}],
+    memos:[{name:'Intercom_2158', mode:'morse', seq:'-.', raw:'Tiếng rơ-le AC 16°C lúc 21:58', clean:'Lệnh điều khiển từ tủ server của Khánh.'}],
+    emails:[{folder:'Hộp thư đến', from:'admin@emerald.vn', subj:'Hợp đồng Airbnb 1409', hdr:'TLS: 7F:3C:9A:02:E1', body:'Mã Vigenère: MIAJZVT (từ khóa: LINH).'}],
+    notes:[{t:'Mật mã ban công', pin:'', b:'MIAJZVT (key: LINH) -> ?'}],
+    vpay:[{t:'21:05', to:'CGV (Minh)', amt:'-240.000đ', memo:'Vé phim 21:00-23:10', hash:'F22A11C0'}],
+    files:[
+      {name:'smartlock_1408.log', pin:'', body:'21:15 Deadbolt Locked\n21:44 Maintenance Override\n21:58 SmartAC -> 16C'},
+      {name:'emerald_master.zip', pin:'BANCONG', body:'MASTER FRAGMENT K4 = 23\nAirbnb alias contract: Phan Quốc Khánh'}
+    ],
+    calendar:[{t:'06/10 21:44', e:'Maintenance Override'}],
+    settingsLog:{ wifi:['21:58 EMERALD_ADMIN'], bt:['—'], screen:['21:15 Khoá cửa'] },
+    keyEv:[{id:'ac_16',lbl:'SmartAC hạ 16°C lúc 21:58'},{id:'uv_bal',lbl:'UV vệt silicone lan can 1408->1409'}],
+    indict:{
+      culprit:'Phan Quốc Khánh',
+      motive:'Che giấu hợp đồng mật tại căn hộ 1409',
+      method:'Ngộ độc CO phòng kín & hạ AC 16°C đánh lừa Algor Mortis',
+      forgery:'Maintenance Override 21:44 & trèo qua lan can sang 1409',
+      time:'21:44 - 21:58',
+      ev:['ac_16','uv_bal']
+    },
+    hints:[
+      'Tầng 1: PIN = 3579. Mở smartlock_1408.log & G-Search "Algor Mortis".',
+      'Tầng 2: Vigenère MIAJZVT key LINH = BANCONG -> mở emerald_master.zip.',
+      'Tầng 3: Hung thủ: Phan Quốc Khánh | 21:44 - 21:58 | AC 16°C + UV silicone.'
+    ],
+    fragment:{k:'K4',val:'23'},
+    epilogue:'Phan Quốc Khánh bị bắt giữ. Mảnh khóa K4 = 23 đã vào Hồ Sơ C02.'
+  },
+
+  {
+    id:'c5', num:5, title:'Giao Dịch Bóng Ma (00:00:01)', owner:'Châu Gia Kiệt', time:'00:01', date:'Thứ Tư, 07/10/2026',
+    pin:'8420', wpLabel:'KIỂM TOÁN VIÊN', wpClue:'4 số cuối TK ngân hàng\nTRỪ số lần OTP lỗi',
+    pinHint:'8422 − 2 lần OTP thất bại = 8420.',
+    ice:'Châu Gia Kiệt | Tài khoản ...8422 | Kiểm toán nội bộ.',
+    brief:'Khoản chuyển 2.4 tỷ lúc 00:00:01. Giải Hex "4B 48 4F 2D 43 33", kiểm tra múi giờ +0000 trong Mail Header, nghe DTMF 9912 để mở KHO-C3.',
+    notis:[
+      {app:'Ngân hàng', txt:'Tài khoản ...8422 phát sinh giao dịch 2.4 tỷ lúc 00:00:01.'},
+      {app:'Bảo mật', txt:'Cảnh báo OTP thất bại (Lần 1) & (Lần 2).'}
+    ],
+    portal:{ id:'AUD05', pass:'KHO-C3', hint:'ID = AUD05 | Pass = KHO-C3 (từ Hex 4B 48 4F 2D 43 33).' },
+    contacts:[{id:'lananh', name:'Tô Thị Lan Anh', idCode:'KT-CHIEF', phone:'0916009912', role:'Kiểm toán trưởng', plate:'—', note:'Chủ Cty Sao Bắc.'}],
+    calls:[{num:'0916009912', who:'Tô Thị Lan Anh', lines:['Kiệt tự ôm tiền bỏ trốn thôi! Email xin nghỉ việc 23:55 rõ ràng!']}],
+    messages:[{id:'m5_1', who:'Lương Hoài Nam', cid:'kiet', unread:1, msgs:[{d:'in', t:'23:46', x:'Có 3 lệnh ping 10.000đ lạ trước 00:00:01!'}]}],
+    social:[{u:'lananh.audit', cid:'lananh', loc:'VPN Nhà riêng', t:'23:55', x:'Nghỉ ngơi!', orig:'Đang ký duyệt', likes:7, cmt:'Timezone email +0000!'}],
+    portalLogs:[{t:'00:00:01', who:'Lan Anh (Dual-signoff bypass)', g:'Khoản 2.4 tỷ VND'}],
+    maps:[{x:275,y:115,lbl:'KHO-C3',note:'Thuê bởi Cty Sao Bắc.'}],
+    photos:[],
+    memos:[{name:'Gate_9912', mode:'dtmf', seq:'9912', raw:'DTMF cửa kho KHO-C3: 9-9-1-2', clean:'Mã két saobac_dump.zip = 9912!'}],
+    emails:[{folder:'Hộp thư đến', from:'kiet@bhu.edu.vn', subj:'Đơn xin nghỉ phép khẩn', hdr:'Message-ID Skew: +0000 (NOT +0700!)\nIP: VPN Lan Anh', body:'Em nghỉ phép gấp.'}],
+    notes:[{t:'HEX memo', pin:'', b:'4B 48 4F 2D 43 33 -> ?'}],
+    vpay:[{t:'23:46', to:'Cty Tư Vấn Sao Bắc', amt:'-10.000đ (x3 ping)', memo:'4B 48 4F 2D 43 33', hash:'H99E12A4'}],
+    files:[
+      {name:'ledger_raw.csv', pin:'', body:'23:46,ping,10000,KHO-C3\n00:00:01,transfer,2400000000,bypass'},
+      {name:'saobac_dump.zip', pin:'9912', body:'MASTER FRAGMENT K5 = 41\nTLS: 7F:3C:9A:02:E1'}
+    ],
+    calendar:[{t:'07/10 00:00', e:'Giao dịch 2.4 tỷ VND'}],
+    settingsLog:{ wifi:['23:55 VPN_LANANH'], bt:['—'], screen:['23:55 Mail giả'] },
+    keyEv:[{id:'hex_kho',lbl:'Hex KHO-C3 / Cty Sao Bắc'},{id:'tz_mail',lbl:'Email +0000 lệch múi giờ'}],
+    indict:{
+      culprit:'Tô Thị Lan Anh',
+      motive:'Chiếm đoạt 2.4 tỷ qua công ty vỏ bọc Sao Bắc',
+      method:'Dùng VPN giả mạo đơn nghỉ phép & bypass dual-signoff',
+      forgery:'Timezone +0000 & 3 ping 10.000đ trước 00:00:01',
+      time:'23:46 - 00:01',
+      ev:['hex_kho','tz_mail']
+    },
+    hints:[
+      'Tầng 1: PIN = 8422 - 2 = 8420.',
+      'Tầng 2: Hex 4B 48 4F 2D 43 33 = KHO-C3. DTMF 9912 mở saobac_dump.zip.',
+      'Tầng 3: Hung thủ: Tô Thị Lan Anh | 23:46 - 00:01 | KHO-C3 + Mail +0000.'
+    ],
+    fragment:{k:'K5',val:'41'},
+    epilogue:'Châu Gia Kiệt được giải cứu tại KHO-C3. Đủ 5 mảnh khóa K1–K5 để mở Node 00!'
+  },
+
+  {
+    id:'c6', num:6, title:'Kênh Trắng — Cuộc Gọi Cuối Cùng', owner:'Node 00 (Thiết bị vô danh)', time:'03:59', date:'Thứ Năm, 08/10/2026',
+    pin:'2781', wpLabel:'MÃ TỔNG KÊNH TRẮNG', wpClue:'[ghép (K1+K2) và (K3+K4)] + K5\n(18+9=27, 17+23=40 -> 2740+41)',
+    pinHint:'2740 + 41 = 2781.',
+    ice:'NODE 00 | K1=18, K2=09, K3=17, K4=23, K5=41.',
+    brief:'Hồ sơ cuối nối liền cả 5 vụ án! Đối chiếu TLS Fingerprint 7F:3C:9A:02:E1, soi huy hiệu DV-001 trên ảnh Hội thảo 2024, và GỌI trực tiếp số 02488009911!',
+    notis:[{app:'Kênh Trắng', txt:'Đường dây trực đã mở. Hãy gọi 02488009911 khi sẵn sàng.'}],
+    portal:{ id:'DV-001', pass:'KENHTRANG', hint:'ID = DV-001 | Pass = KENHTRANG.' },
+    contacts:[{id:'vinh', name:'GS. TS. Đỗ Thế Vinh', idCode:'DV-001', phone:'02488009911', role:'Trưởng khoa / Chủ mưu', plate:'—', note:'Chủ sở hữu TLS 7F:3C:9A:02:E1.'}],
+    calls:[{
+      num:'02488009911', who:'GS. TS. Đỗ Thế Vinh', interactive:true,
+      lines:['Cậu là người đầu tiên phá vỡ cả 5 lớp Kênh Trắng đấy...', 'Giờ chọn đi: giữ im lặng nhận thỏa thuận, hay phơi bày toàn bộ ra ánh sáng?']
+    }],
+    messages:[{id:'m6_1', who:'Node 00', cid:'vinh', unread:1, msgs:[{d:'sys', t:'03:58', x:'TLS Fingerprint match: 7F:3C:9A:02:E1 trên cả 5 vụ.'}]}],
+    social:[{u:'dothevinh.bhu', cid:'vinh', loc:'Hội thảo 2024', t:'2024', x:'Đạo đức dữ liệu!', orig:'—', likes:240, cmt:'Soi huy hiệu phản chiếu trong cúp thủy tinh!'}],
+    portalLogs:[{t:'ALL', who:'DV-001 (Đỗ Thế Vinh)', g:'Master Trust — Ký duyệt P409, C201, Trạm 7, 1409, KHO-C3'}],
+    maps:[{x:180,y:75,lbl:'NODE 00',note:'Văn phòng Trưởng khoa BHU.'}],
+    photos:[{id:'v6_trophy', title:'Ảnh Hội thảo 2024', exif:'RAW Master', note:'Tách Kênh Đỏ hoặc bật UV để lộ BADGE: DV-001!'}],
+    memos:[{name:'Final_024', mode:'dtmf', seq:'02488009911', raw:'Đường dây mật cuối cùng', clean:'02488009911 — Gọi ngay bằng app Điện Thoại!'}],
+    emails:[{folder:'Hộp thư đến', from:'root@bhu.edu.vn', subj:'Master Trust Certificate', hdr:'Fingerprint: 7F:3C:9A:02:E1 | Drift: -14s', body:'Admin: GS. TS. Đỗ Thế Vinh (DV-001).'}],
+    notes:[{t:'Mảnh ghép cuối', pin:'', b:'Gọi 02488009911 và nộp Cáo trạng 6/6 để mở True Ending.'}],
+    vpay:[{t:'ALL', to:'Master Trust BHU', amt:'-2.830.000.000đ', memo:'KT 1-5', hash:'ROOT00'}],
+    files:[{name:'tls_certs.log', pin:'', body:'Case 1-5 ALL MATCH: 7F:3C:9A:02:E1\nNTP Drift: -14s\nOwner: DV-001 (Đỗ Thế Vinh)'}],
+    calendar:[{t:'08/10 03:59', e:'Cuộc gọi cuối cùng: 02488009911'}],
+    settingsLog:{ wifi:['03:59 NODE00_ROOT'], bt:['—'], screen:['03:59 Gọi 02488009911'] },
+    keyEv:[{id:'tls_all',lbl:'TLS 7F:3C:9A:02:E1 khớp cả 5 vụ'},{id:'badge_dv',lbl:'Huy hiệu DV-001 trong cúp thủy tinh'}],
+    indict:{
+      culprit:'GS. TS. Đỗ Thế Vinh',
+      motive:'Vận hành mạng lưới dữ liệu ngầm Kênh Trắng xuyên 5 vụ',
+      method:'Dùng quyền Master Trust DV-001 xóa dấu vết & điều phối trung gian',
+      forgery:'Chứng chỉ TLS 7F:3C:9A:02:E1 & NTP drift -14s trên cả 5 vụ',
+      time:'2024 - 2026',
+      ev:['tls_all','badge_dv']
+    },
+    hints:[
+      'Tầng 1: PIN = 2740 + 41 = 2781.',
+      'Tầng 2: Soi ảnh cúp thấy DV-001, kiểm tra tls_certs.log, và GỌI 02488009911.',
+      'Tầng 3: Chủ mưu: GS. TS. Đỗ Thế Vinh | Từ chối thỏa thuận trong cuộc gọi để nhận Ending A.'
+    ],
+    fragment:{k:'END',val:'00'},
+    epilogue:'ÁNH SÁNG CÔNG LÝ: Toàn bộ hồ sơ Kênh Trắng được chuyển thẳng cho C02.'
+  }
+];
+
+/* =====================================================================
+   6. GLOBAL STATE & PERSISTENCE
+   ===================================================================== */
+var SAVE_KEY = 'mll_kt_final_v1';
+function defState(){
+  return {
+    caseIdx:0, unlocked:{}, solved:{}, unlockAll:false,
+    integrity:100, hintsUsed:0, missStreak:0,
+    pinned:{}, links:[], notes:'Sổ tay điều tra viên:\n- Ghi chép IP, biển số, mã PIN và mật mã.\n',
+    portalOk:{}, fileUnl:{}, crackOn:false,
+    callChoice:null, dkTab:'dossier'
+  };
+}
+var S = (function(){
+  try{
+    var r = storeGet(SAVE_KEY);
+    return r ? Object.assign(defState(), JSON.parse(r)) : defState();
+  }catch(_){ return defState(); }
+})();
+function save(){ try{ storeSet(SAVE_KEY, JSON.stringify(S)); }catch(_){} }
+function C(){ return CASES[S.caseIdx] || CASES[0]; }
+
+function toast(title, body){
+  document.getElementById('toast-t').textContent = title;
+  document.getElementById('toast-b').textContent = body;
+  var el = document.getElementById('toast');
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('show'); }, 3500);
+}
+function openIPModal(title, html){
+  document.getElementById('ipm-title').textContent = title;
+  document.getElementById('ipm-body').innerHTML = html;
+  document.getElementById('ip-modal').classList.add('open');
+  hydrateAvatars(document.getElementById('ipm-body'));
+}
+function closeIPModal(){ document.getElementById('ip-modal').classList.remove('open'); }
+document.getElementById('ipm-close').onclick = closeIPModal;
+
+function openDeskModal(title, bodyHtml, footHtml){
+  document.getElementById('dm-title').textContent = title;
+  document.getElementById('dm-body').innerHTML = bodyHtml;
+  document.getElementById('dm-foot').innerHTML = footHtml || '<button class="btn btn-ghost btn-sm" id="dm-x">Đóng</button>';
+  document.getElementById('desk-modal').classList.add('open');
+  var x = document.getElementById('dm-x'); if(x) x.onclick = closeDeskModal;
+}
+function closeDeskModal(){ document.getElementById('desk-modal').classList.remove('open'); }
+
+function hydrateAvatars(root){
+  if(!root) return;
+  root.querySelectorAll('canvas[data-av]').forEach(function(cv){ drawPortrait(cv, cv.dataset.av); });
+}
+
+function pinEv(id, lbl){
+  var cid = C().id;
+  if(!S.pinned[cid]) S.pinned[cid] = [];
+  if(!S.pinned[cid].some(function(x){ return x.id === id; })){
+    var n = S.pinned[cid].length;
+    S.pinned[cid].push({id:id, label:lbl, x:14+(n%2)*145, y:16+Math.floor(n/2)*68});
+    AudioEngine.ok(); toast('Đã ghim lên Bảng Ghim', lbl); save();
+    if(S.dkTab === 'board') renderDesk();
+  }
+}
+function pinBtn(id, lbl){
+  var on = (S.pinned[C().id]||[]).some(function(x){return x.id===id;});
+  return '<button class="pin-ev '+(on?'on':'')+'" data-action="pin" data-pid="'+esc(id)+'" data-plbl="'+esc(lbl)+'">'+(on?'✓ Đã ghim':'📌 Ghim')+'</button>';
+}
+
+/* =====================================================================
+   7. LOCK SCREEN & HOME GRID (16 APPS)
+   ===================================================================== */
+var pinBuf='', pinWrong=0, pinCool=0;
+function renderLock(){
+  var c = C();
+  var un = !!S.unlocked[c.id];
+  document.getElementById('lock-screen').classList.toggle('unlocked', un);
+  document.getElementById('sb-time').textContent = c.time;
+  document.getElementById('lk-clock').textContent = c.time;
+  document.getElementById('lk-date').textContent = c.date;
+  document.getElementById('lk-tag').textContent = 'VỤ ' + c.num + ' • ' + c.owner.toUpperCase();
+  document.getElementById('hw-title').textContent = 'Vụ ' + c.num + ': ' + c.title;
+  document.getElementById('lk-msg').textContent = 'Nhập mật mã 4 số để mở máy';
+  document.getElementById('lk-notis').innerHTML = c.notis.map(function(n){
+    return '<div class="lk-noti"><strong>'+esc(n.app)+'</strong>'+esc(n.txt)+'</div>';
+  }).join('');
+  drawLockWallpaper(document.getElementById('lock-wp-cv'), c);
+  var ks=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['',''],['0',''],['⌫','']];
+  document.getElementById('pin-pad').innerHTML = ks.map(function(k){
+    return k[0]===''?'<div></div>':'<button class="pin-btn" data-action="pin-k" data-k="'+k[0]+'">'+k[0]+(k[1]?'<small>'+k[1]+'</small>':'')+'</button>';
+  }).join('');
+  updateDots();
+}
+function updateDots(){
+  document.querySelectorAll('#pin-dots .pin-dot').forEach(function(d,i){ d.classList.toggle('filled', i<pinBuf.length); });
+}
+function hitPin(k){
+  if(Date.now() < pinCool){
+    AudioEngine.err();
+    document.getElementById('lk-msg').textContent = 'Chờ ' + Math.ceil((pinCool-Date.now())/1000) + 's rồi thử lại...';
+    return;
+  }
+  if(k==='⌫'){ AudioEngine.tap(); pinBuf=pinBuf.slice(0,-1); updateDots(); return; }
+  if(pinBuf.length>=4) return;
+  AudioEngine.tap(); pinBuf+=k; updateDots();
+  if(pinBuf.length===4){
+    if(pinBuf===C().pin){
+      AudioEngine.ok(); pinWrong=0; S.unlocked[C().id]=true; pinBuf=''; save(); renderLock();
+      toast('Đã mở khóa', 'Truy cập thiết bị của '+C().owner+'.');
+    } else {
+      AudioEngine.err(); pinWrong++;
+      document.getElementById('pin-dots').classList.add('shake');
+      setTimeout(function(){ document.getElementById('pin-dots').classList.remove('shake'); pinBuf=''; updateDots(); },280);
+      if(pinWrong>=3){ pinCool=Date.now()+5000; pinWrong=0; document.getElementById('lk-msg').textContent='Sai 3 lần — chờ 5 giây...'; }
+      else document.getElementById('lk-msg').textContent='Sai mật mã! Kiểm tra hình nền & ICE.';
+    }
+  }
+}
+
+var GRID_APPS = [
+  {id:'contacts', n:'Danh bạ',  ic:'👤', bg:'linear-gradient(135deg,#64748b,#334155)'},
+  {id:'vgram',    n:'V-Gram',   ic:'📸', bg:'linear-gradient(135deg,#ec4899,#8b5cf6)'},
+  {id:'portal',   n:'Cổng BHU', ic:'🎓', bg:'linear-gradient(135deg,#0284c7,#0369a1)'},
+  {id:'maps',     n:'Bản đồ',   ic:'🗺️', bg:'linear-gradient(135deg,#10b981,#047857)'},
+  {id:'photos',   n:'Ảnh & Lab',ic:'🖼️', bg:'linear-gradient(135deg,#f59e0b,#ea580c)'},
+  {id:'camera',   n:'Quét QR',  ic:'📷', bg:'linear-gradient(135deg,#334155,#0f172a)'},
+  {id:'email',    n:'Hộp thư',  ic:'✉️', bg:'linear-gradient(135deg,#3b82f6,#1d4ed8)'},
+  {id:'notes',    n:'Ghi chú',  ic:'📝', bg:'linear-gradient(135deg,#eab308,#ca8a04)'},
+  {id:'memos',    n:'Ghi âm',   ic:'🎙️', bg:'linear-gradient(135deg,#ef4444,#b91c1c)'},
+  {id:'vpay',     n:'V-Pay',    ic:'💳', bg:'linear-gradient(135deg,#0ea5e9,#0284c7)'},
+  {id:'files',    n:'Tệp & Két',ic:'📁', bg:'linear-gradient(135deg,#60a5fa,#2563eb)'},
+  {id:'calendar', n:'Lịch',     ic:'📅', bg:'linear-gradient(135deg,#f43f5e,#be123c)'}
+];
+var DOCK_APPS = [
+  {id:'phone',    n:'Điện thoại', ic:'📞', bg:'linear-gradient(135deg,#22c55e,#15803d)'},
+  {id:'messages', n:'Tin nhắn',   ic:'💬', bg:'linear-gradient(135deg,#3b82f6,#2563eb)', badge:true},
+  {id:'search',   n:'G-Search',   ic:'🔍', bg:'linear-gradient(135deg,#f8fafc,#cbd5e1)'},
+  {id:'settings', n:'Cài đặt',    ic:'⚙️', bg:'linear-gradient(135deg,#475569,#1e293b)'}
+];
+
+function renderHome(){
+  document.getElementById('app-grid').innerHTML = GRID_APPS.map(function(a){
+    return '<button class="app-btn" data-action="open-app" data-app="'+a.id+'"><div class="app-tile" style="background:'+a.bg+'">'+a.ic+'</div><span class="app-lbl">'+a.n+'</span></button>';
+  }).join('');
+  var unr = C().messages.reduce(function(s,m){return s+(m.unread||0);},0);
+  document.getElementById('app-dock').innerHTML = DOCK_APPS.map(function(a){
+    return '<button class="app-btn" data-action="open-app" data-app="'+a.id+'"><div class="app-tile" style="background:'+a.bg+'">'+a.ic+(a.badge&&unr?'<span class="badge">'+unr+'</span>':'')+'</div></button>';
+  }).join('');
+}
+
+function closeApp(){
+  document.getElementById('app-window').classList.remove('open');
+  document.getElementById('status-bar').classList.remove('light');
+  document.getElementById('home-bar').classList.remove('light');
+  document.getElementById('island').classList.remove('mic','call');
+  document.getElementById('island-txt').textContent = '';
+}
+
+/* =====================================================================
+   8. 16 SMARTPHONE APPS IMPLEMENTATION
+   ===================================================================== */
+function openApp(id){
+  var info = GRID_APPS.concat(DOCK_APPS).find(function(x){return x.id===id;});
+  if(!info) return;
+  var light = (id==='search'||id==='portal'||id==='vpay'||id==='messages');
+  document.getElementById('app-window').classList.toggle('light', light);
+  document.getElementById('status-bar').classList.toggle('light', light);
+  document.getElementById('home-bar').classList.toggle('light', light);
+  document.getElementById('app-title').textContent = info.ic + ' ' + info.n;
+  document.getElementById('island').classList.toggle('mic', id==='memos');
+  document.getElementById('island').classList.toggle('call', id==='phone');
+  var b = document.getElementById('app-body'), c = C();
+
+  if(id==='phone'){
+    var dial='';
+    b.innerHTML = '<div class="dial-s" id="ds"></div><div class="dial-g">' +
+      ['1','2','3','4','5','6','7','8','9','*','0','#'].map(function(k){return '<button class="dial-k" data-dk="'+k+'">'+k+'</button>';}).join('') +
+      '</div><div style="display:flex;justify-content:center;gap:12px;margin-bottom:12px;">' +
+      '<button class="btn btn-red" id="d-del">⌫</button><button class="btn" style="background:#22c55e;color:#fff;" id="d-go">📞 Gọi</button></div>' +
+      '<div style="font-size:10.5px;color:#94a3b8;font-weight:700;margin-bottom:5px;">LỊCH SỬ / LIÊN HỆ</div>' +
+      c.contacts.map(function(ct){
+        return '<div class="card"><div class="row"><div class="av"><canvas width="60" height="60" data-av="'+ct.id+'"></canvas></div>' +
+          '<div style="flex:1;"><strong>'+esc(ct.name)+'</strong><div class="mono" style="font-size:11px;color:#94a3b8;">'+esc(ct.phone)+'</div></div>' +
+          '<button class="btn btn-sm" style="background:#22c55e;color:#fff;" data-action="call" data-num="'+esc(ct.phone)+'">📞</button></div></div>';
+      }).join('');
+    b.querySelectorAll('.dial-k').forEach(function(k){
+      k.onclick=function(){ AudioEngine.dtmf(k.dataset.dk); dial+=k.dataset.dk; document.getElementById('ds').textContent=dial; };
+    });
+    document.getElementById('d-del').onclick=function(){ dial=dial.slice(0,-1); document.getElementById('ds').textContent=dial; };
+    document.getElementById('d-go').onclick=function(){ doCall(dial); };
+  } else if(id==='contacts'){
+    b.innerHTML = c.contacts.map(function(ct){
+      return '<div class="card"><div class="row"><div class="av"><canvas width="64" height="64" data-av="'+ct.id+'"></canvas></div>' +
+        '<div style="flex:1;"><strong>'+esc(ct.name)+'</strong><div style="font-size:10.5px;color:var(--amber);">'+esc(ct.role)+' • '+esc(ct.idCode)+'</div>' +
+        '<div style="font-size:11px;color:#94a3b8;">'+esc(ct.phone)+' • '+esc(ct.note)+'</div></div>' +
+        '<button class="btn btn-sm" style="background:#22c55e;color:#fff;" data-action="call" data-num="'+esc(ct.phone)+'">📞</button></div></div>';
+    }).join('');
+  } else if(id==='messages'){
+    b.innerHTML = c.messages.map(function(m,i){
+      return '<div class="card" style="cursor:pointer;" data-action="open-msg" data-mi="'+i+'"><div class="row">' +
+        '<div class="av"><canvas width="56" height="56" data-av="'+m.cid+'"></canvas></div>' +
+        '<div style="flex:1;"><strong>'+esc(m.who)+'</strong><div style="font-size:11.5px;color:#64748b;">'+esc(m.msgs[m.msgs.length-1].x)+'</div></div></div></div>';
+    }).join('');
+  } else if(id==='vgram'){
+    b.innerHTML = c.social.map(function(p,i){
+      return '<div class="card"><div class="row"><div class="av" style="width:36px;height:36px;"><canvas width="48" height="48" data-av="'+p.cid+'"></canvas></div>' +
+        '<div><strong>@'+esc(p.u)+'</strong><div style="font-size:10.5px;color:#94a3b8;">'+esc(p.loc)+' • '+esc(p.t)+'</div></div></div>' +
+        '<div>'+esc(p.x)+'</div><div style="font-size:11px;color:#94a3b8;">❤️ '+p.likes+' • '+esc(p.cmt)+'</div>' +
+        '<div class="term hidden" id="vg-ed-'+i+'">Lịch sử sửa caption gốc: '+esc(p.orig)+'</div>' +
+        '<div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" data-action="vg-edit" data-vi="'+i+'">Xem lịch sử sửa</button>'+pinBtn('vg_'+i,'V-Gram @'+p.u)+'</div></div>';
+    }).join('');
+  } else if(id==='search'){
+    b.innerHTML = '<div style="display:flex;gap:6px;margin-bottom:8px;"><input id="gs-q" class="inp" placeholder="Tìm (vd: azide, algor mortis, 10.42.8.19, tls)..." /><button class="btn btn-blue btn-sm" id="gs-go">Tìm</button></div><div id="gs-res"></div>';
+    var run=function(q){
+      var nq=norm(q);
+      var hits=SEARCH_DB.filter(function(x){ return norm(x.kw+' '+x.t+' '+x.s).indexOf(nq)>=0; });
+      document.getElementById('gs-res').innerHTML = hits.length
+        ? hits.map(function(h,i){ return '<div class="card"><div style="font-size:10px;color:#15803d;">'+esc(h.u)+'</div><strong style="color:#1d4ed8;">'+esc(h.t)+'</strong><div style="font-size:11.5px;">'+esc(h.s)+'</div>'+pinBtn('gs_'+i,h.t)+'</div>'; }).join('')
+        : '<div class="card" style="color:#64748b;">Không có kết quả cho "'+esc(q)+'". Thử: azide, algor mortis, 10.42.8.19, tram 7, 7f:3c:9a:02:e1.</div>';
+    };
+    document.getElementById('gs-go').onclick=function(){ run(document.getElementById('gs-q').value); };
+    run('');
+  } else if(id==='portal'){
+    if(!S.portalOk[c.id]){
+      b.innerHTML = '<div class="card"><strong style="color:#0369a1;">🎓 Đăng nhập Cổng Nội Bộ</strong><div style="font-size:11px;color:#64748b;">'+esc(c.portal.hint)+'</div>' +
+        '<input id="pt-u" class="inp mono" placeholder="ID / MSSV" /><input id="pt-p" class="inp mono" type="password" placeholder="Mật khẩu" />' +
+        '<button class="btn btn-blue" id="pt-go">Đăng nhập</button><div id="pt-err" style="font-size:11.5px;color:#dc2626;"></div></div>';
+      document.getElementById('pt-go').onclick=function(){
+        if(norm(document.getElementById('pt-u').value)===norm(c.portal.id) && norm(document.getElementById('pt-p').value)===norm(c.portal.pass)){
+          AudioEngine.ok(); S.portalOk[c.id]=true; save(); openApp('portal');
+        } else { AudioEngine.err(); document.getElementById('pt-err').textContent='Sai ID hoặc mật khẩu!'; }
+      };
+    } else {
+      b.innerHTML = '<div class="card"><strong style="color:#0369a1;">✓ Đã xác thực: '+esc(c.portal.id)+'</strong></div>' +
+        c.portalLogs.map(function(l,i){ return '<div class="card"><strong class="mono">'+esc(l.t)+'</strong><div>'+esc(l.who)+' — '+esc(l.g)+'</div>'+pinBtn('pt_'+i,'Portal '+l.t)+'</div>'; }).join('');
+    }
+  } else if(id==='maps'){
+    b.innerHTML = '<div class="card" style="padding:0;overflow:hidden;"><svg viewBox="0 0 360 190" style="width:100%;display:block;background:#0a101b;">' +
+      '<path d="M12 150 Q120 40 240 120 T348 35" stroke="#1e293b" stroke-width="18" fill="none"/>' +
+      c.maps.map(function(m){ return '<circle cx="'+m.x+'" cy="'+m.y+'" r="8" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="'+m.x+'" y="'+(m.y+22)+'" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">'+esc(m.lbl)+'</text>'; }).join('') +
+      '</svg></div>' +
+      c.maps.map(function(m,i){ return '<div class="card"><strong>📍 '+esc(m.lbl)+'</strong><div style="font-size:11.5px;color:#94a3b8;">'+esc(m.note)+'</div>'+pinBtn('mp_'+i,'GPS '+m.lbl)+'</div>'; }).join('');
+  } else if(id==='photos'){
+    if(!c.photos.length){ b.innerHTML='<div class="card">Không có ảnh bằng chứng đặc biệt.</div>'; }
+    else {
+      b.innerHTML = '<div class="photo-grid">' + c.photos.map(function(p,i){
+        return '<div class="p-thumb" data-action="open-ph" data-pi="'+i+'"><canvas width="260" height="170" data-ph="'+p.id+'"></canvas><span>'+esc(p.title)+'</span></div>';
+      }).join('') + '</div>';
+      b.querySelectorAll('canvas[data-ph]').forEach(function(cv){ drawEvidencePhoto(cv, cv.dataset.ph, {}); });
+    }
+  } else if(id==='camera'){
+    b.innerHTML = '<div class="card"><strong>📷 Quét mã QR &amp; Barcode bằng chứng</strong>' +
+      '<div style="font-size:11.5px;color:#94a3b8;">Chọn ảnh hoặc nhập mã thẻ quét được từ hiện trường:</div>' +
+      '<input id="qr-in" class="inp mono" placeholder="VD: B2-WEST / 29H-8941 / DV-001" />' +
+      '<button class="btn btn-amber btn-sm" id="qr-go">Giải mã QR</button>' +
+      '<div class="term" id="qr-out">Sẵn sàng quét...</div></div>';
+    document.getElementById('qr-go').onclick=function(){
+      var v = norm(document.getElementById('qr-in').value);
+      var out = 'Không nhận diện được payload QR.';
+      if(v.indexOf('b2')>=0||v.indexOf('8941')>=0) out='LOT: B2-WEST | EXIT: 03:54 | PLATE: 29H-8941 (Đoàn Gia Bảo)';
+      else if(v.indexOf('1844')>=0) out='VAULT PASS: 1844 | P409 | KENH-A';
+      else if(v.indexOf('dv')>=0) out='ADMIN BADGE DV-001 -> GS. TS. Đỗ Thế Vinh';
+      AudioEngine.ok();
+      document.getElementById('qr-out').textContent = out;
+    };
+  } else if(id==='email'){
+    b.innerHTML = c.emails.map(function(e,i){
+      return '<div class="card"><div style="font-size:10.5px;color:var(--teal);">'+esc(e.folder)+' • '+esc(e.from)+'</div>' +
+        '<strong>'+esc(e.subj)+'</strong><div style="font-size:12px;">'+esc(e.body)+'</div>' +
+        '<button class="btn btn-ghost btn-sm" data-action="tog-hdr" data-ei="'+i+'">Xem Raw Headers</button>' +
+        '<div class="term hidden" id="eh-'+i+'">'+esc(e.hdr)+'</div>'+pinBtn('em_'+i,'Email: '+e.subj)+'</div>';
+    }).join('');
+  } else if(id==='notes'){
+    b.innerHTML = c.notes.map(function(n,i){
+      return '<div class="card"><strong>📝 '+esc(n.t)+'</strong><div>'+esc(n.b)+'</div>'+pinBtn('nt_'+i,'Ghi chú: '+n.t)+'</div>';
+    }).join('');
+  } else if(id==='memos'){
+    b.innerHTML = c.memos.map(function(m,i){
+      return '<div class="card"><strong>🎙️ '+esc(m.name)+'</strong><div class="mono" id="mm-t-'+i+'" style="font-size:11.5px;color:#fde68a;">'+esc(m.raw)+'</div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+        '<button class="btn btn-amber btn-sm" data-action="mm-play" data-mi="'+i+'">▶ Phát &amp; Lọc EQ</button>' +
+        '<button class="btn btn-teal btn-sm" data-action="mm-rev" data-mi="'+i+'">⇄ Đảo ngược</button></div>'+pinBtn('mm_'+i,'Ghi âm: '+m.name)+'</div>';
+    }).join('');
+  } else if(id==='vpay'){
+    b.innerHTML = c.vpay.map(function(v,i){
+      return '<div class="card"><div style="display:flex;justify-content:space-between;"><strong class="mono">'+esc(v.t)+'</strong><strong style="color:#dc2626;">'+esc(v.amt)+'</strong></div>' +
+        '<div>'+esc(v.to)+' • '+esc(v.memo)+'</div><div class="mono" style="font-size:10px;color:#64748b;">Hash: '+esc(v.hash)+'</div>'+pinBtn('vp_'+i,'V-Pay '+v.t)+'</div>';
+    }).join('');
+  } else if(id==='files'){
+    b.innerHTML = c.files.map(function(f,i){
+      var un = !f.pin || !!S.fileUnl[c.id+'_'+i];
+      return '<div class="card"><strong>'+(un?'📄':'🔐')+' '+esc(f.name)+'</strong>' +
+        (un ? '<div class="term">'+esc(f.body)+'</div>'+pinBtn('fl_'+i,'Tệp '+f.name)
+            : '<div style="display:flex;gap:6px;"><input class="inp mono" id="fp-'+i+'" placeholder="Mật khẩu két..." /><button class="btn btn-amber btn-sm" data-action="unl-fl" data-fi="'+i+'">Mở két</button></div>')+'</div>';
+    }).join('');
+  } else if(id==='calendar'){
+    b.innerHTML = c.calendar.map(function(ev){ return '<div class="card"><strong class="mono" style="color:var(--amber);">'+esc(ev.t)+'</strong><div>'+esc(ev.e)+'</div></div>'; }).join('');
+  } else if(id==='settings'){
+    var sc=''; try{ sc=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }catch(_){}
+    b.innerHTML = '<div class="card"><strong>📶 Wi-Fi / Bluetooth / Screen Time</strong>' +
+      '<div class="term">Wi-Fi: '+esc(c.settingsLog.wifi.join(', '))+'\nBT: '+esc(c.settingsLog.bt.join(', '))+'\nScreen: '+esc(c.settingsLog.screen.join(', '))+'</div></div>' +
+      '<div class="card"><label style="font-size:12px;display:flex;gap:6px;align-items:center;"><input type="checkbox" id="st-crk" '+(S.crackOn?'checked':'')+' /> Hiển thị vết nứt OLED</label>' +
+      '<button class="btn btn-ghost btn-sm" id="st-snd">'+(AudioEngine.isMuted()?'🔇 Bật âm thanh':'🔊 Tắt âm thanh')+'</button></div>' +
+      '<div class="card"><strong>💾 Base64 Save Code</strong><textarea id="st-sc" class="inp mono" rows="2" style="font-size:10px;">'+esc(sc)+'</textarea>' +
+      '<div style="display:flex;gap:6px;"><button class="btn btn-teal btn-sm" id="st-cp">Sao chép</button><button class="btn btn-red btn-sm" id="st-rs">Reset</button></div></div>';
+    document.getElementById('st-crk').onchange=function(e){ S.crackOn=e.target.checked; document.getElementById('oled-crack').classList.toggle('off',!S.crackOn); save(); };
+    document.getElementById('st-snd').onclick=function(){ var m=AudioEngine.toggleMute(); this.textContent=m?'🔇 Bật âm thanh':'🔊 Tắt âm thanh'; };
+    document.getElementById('st-cp').onclick=function(){ document.getElementById('st-sc').select(); try{document.execCommand('copy');toast('Save Code','Đã sao chép!');}catch(_){} };
+    document.getElementById('st-rs').onclick=function(){ storeDel(SAVE_KEY); S=defState(); save(); closeApp(); renderLock(); renderHome(); renderDesk(); };
+  }
+
+  hydrateAvatars(b);
+  document.getElementById('app-window').classList.add('open');
+}
+
+function doCall(num){
+  var clean = String(num||'').replace(/\D/g,'');
+  var hit = C().calls.find(function(x){ return x.num === clean; });
+  if(hit){
+    AudioEngine.ok();
+    var extra = '';
+    if(hit.interactive){
+      extra = '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">' +
+        '<button class="btn btn-amber btn-sm" data-action="call-choice" data-ch="refuse">⚖️ Từ chối thỏa thuận &amp; phơi bày sự thật!</button>' +
+        '<button class="btn btn-red btn-sm" data-action="call-choice" data-ch="deal">🤫 Im lặng nhận thỏa thuận mật</button></div>';
+    }
+    openIPModal('📞 ' + hit.who, hit.lines.map(function(l){return '<div class="card">"'+esc(l)+'"</div>';}).join('') + extra + pinBtn('call_'+clean,'Cuộc gọi: '+hit.who));
+  } else {
+    AudioEngine.err();
+    openIPModal('📞 ' + (clean||'Không xác định'), '<div class="card" style="text-align:center;color:#94a3b8;">Thuê bao tạm khóa hoặc nằm ngoài vùng phủ sóng...</div>');
+  }
+}
+
+/* =====================================================================
+   9. BÀN ĐIỀU TRA (C02 DESK) — 5 TABS
+   ===================================================================== */
+function renderDesk(){
+  document.getElementById('dk-score').textContent = 'Uy tín: ' + S.integrity + '%';
+  document.querySelectorAll('.dk-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.t === S.dkTab); });
+  var body = document.getElementById('dk-body'), c = C();
+
+  if(S.dkTab==='dossier'){
+    body.innerHTML = '<div class="card"><strong>Chọn Vụ Án (1–6)</strong>' +
+      '<div class="case-grid" style="margin-top:6px;">' +
+      CASES.map(function(cs,idx){
+        var ok = S.unlockAll || idx===0 || !!S.solved[CASES[idx-1].id];
+        return '<button class="case-btn '+(idx===S.caseIdx?'active ':'')+(S.solved[cs.id]?'done':'')+'" '+(ok?'':'disabled')+' data-action="sw-case" data-idx="'+idx+'">Vụ '+cs.num+(S.solved[cs.id]?' ✓':'')+'</button>';
+      }).join('') + '</div>' +
+      '<label style="font-size:11px;display:flex;gap:6px;align-items:center;margin-top:6px;color:#94a3b8;"><input type="checkbox" id="dk-all" '+(S.unlockAll?'checked':'')+' /> Mở thử toàn bộ 6 vụ (giảm xếp hạng)</label></div>' +
+      '<div class="card"><strong>Vụ '+c.num+': '+esc(c.title)+'</strong><div style="font-size:11.5px;color:#94a3b8;">Chủ máy: '+esc(c.owner)+'</div><div style="font-size:12px;">'+esc(c.brief)+'</div></div>' +
+      '<div class="card"><strong>Mảnh Khóa Liên Chương (K1–K5)</strong><div class="mono" style="font-size:12px;color:#38bdf8;">' +
+      CASES.slice(0,5).map(function(cs){ return cs.fragment.k+': '+(S.solved[cs.id]?cs.fragment.val:'??'); }).join(' • ') + '</div></div>';
+    document.getElementById('dk-all').onchange=function(e){ S.unlockAll=e.target.checked; save(); renderDesk(); };
+  } else if(S.dkTab==='board'){
+    body.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+      '<span style="font-size:11.5px;color:#94a3b8;">Bảng Ghim &amp; Dây Đỏ Mâu Thuẫn</span>' +
+      '<button class="btn btn-ghost btn-sm" id="btn-cork-link">'+(linkMode?'✓ Đang nối':'🔗 Nối dây')+'</button></div>' +
+      '<div id="cork-area"><svg id="cork-svg"></svg></div>' +
+      '<textarea id="dk-notes" class="inp mono" rows="5" placeholder="Sổ tay cá nhân (tự lưu)...">'+esc(S.notes)+'</textarea>';
+    document.getElementById('dk-notes').oninput=function(e){ S.notes=e.target.value; save(); };
+    document.getElementById('btn-cork-link').onclick=function(){ linkMode=!linkMode; linkFirst=null; renderDesk(); };
+    drawCorkNodes();
+  } else if(S.dkTab==='cipher'){
+    renderCipherLab(body);
+  } else if(S.dkTab==='hints'){
+    body.innerHTML = '<div class="card"><div style="font-size:11.5px;color:#94a3b8;">Đã mở gợi ý: <strong>'+S.hintsUsed+'</strong> (0 gợi ý = cơ hội đạt hạng S+).</div></div>' +
+      c.hints.map(function(h,i){
+        return '<div class="card"><strong>Tầng '+(i+1)+'</strong><button class="btn btn-ghost btn-sm" data-action="ask-hint" data-hi="'+i+'">Mở gợi ý tầng '+(i+1)+'</button></div>';
+      }).join('');
+  } else {
+    var ind = c.indict;
+    body.innerHTML = '<div class="card"><div style="font-size:11.5px;color:#fca5a5;"><strong>CÁO TRẠNG 6 PHẦN</strong> (chỉ báo X/6 chính xác, sai -15% uy tín)</div>' +
+      '<label style="font-size:11px;">1. Hung thủ</label><select class="inp" id="in-cul">'+c.contacts.map(function(x){return '<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>';}).join('')+'</select>' +
+      '<label style="font-size:11px;">2. Động cơ thật</label><input class="inp" id="in-mot" placeholder="Tóm tắt động cơ..." />' +
+      '<label style="font-size:11px;">3. Phương thức / Vũ khí</label><input class="inp" id="in-mth" placeholder="Phương thức gây án..." />' +
+      '<label style="font-size:11px;">4. Chứng cứ phá ngoại phạm</label><input class="inp" id="in-frg" placeholder="Điểm mâu thuẫn / giả mạo..." />' +
+      '<label style="font-size:11px;">5. Khung giờ chính xác</label><input class="inp mono" id="in-tim" value="'+esc(ind.time)+'" />' +
+      '<label style="font-size:11px;">6. Chọn 2 vật chứng cốt lõi</label>' +
+      '<select class="inp" id="in-e1">'+c.keyEv.map(function(x){return '<option value="'+x.id+'">'+esc(x.lbl)+'</option>';}).join('')+'</select>' +
+      '<select class="inp" id="in-e2">'+c.keyEv.map(function(x){return '<option value="'+x.id+'">'+esc(x.lbl)+'</option>';}).join('')+'</select>' +
+      '<button class="btn btn-amber" id="btn-indict" style="margin-top:8px;">⚖️ Nộp Cáo Trạng</button>' +
+      '<div id="in-msg" style="margin-top:6px;font-size:12px;"></div></div>';
+    document.getElementById('btn-indict').onclick=function(){
+      var sc=0;
+      if(document.getElementById('in-cul').value===ind.culprit) sc++;
+      if(document.getElementById('in-mot').value.trim().length>=3) sc++;
+      if(document.getElementById('in-mth').value.trim().length>=3) sc++;
+      if(document.getElementById('in-frg').value.trim().length>=3) sc++;
+      if(norm(document.getElementById('in-tim').value)===norm(ind.time)) sc++;
+      var p=[document.getElementById('in-e1').value,document.getElementById('in-e2').value];
+      if(ind.ev.every(function(x){return p.indexOf(x)>=0;})) sc++;
+
+      if(sc===6){
+        AudioEngine.ok();
+        var rank = (S.hintsUsed===0&&S.integrity>=95)?'S+':(S.integrity>=85?'S':(S.integrity>=70?'A':'B'));
+        S.solved[c.id]=rank; S.missStreak=0; save();
+        var endTxt = c.epilogue;
+        if(c.num===6){
+          endTxt = (S.callChoice==='deal')
+            ? 'ENDING B — IM LẶNG TRONG VÙNG PHỦ SÓNG: Bạn đã chấp nhận thỏa thuận mật với GS. Đỗ Thế Vinh.'
+            : 'ENDING A — ÁNH SÁNG CÔNG LÝ: Đỗ Thế Vinh bị bắt giữ cùng toàn bộ hồ sơ TLS/NTP!';
+        }
+        openDeskModal('🏆 KHÉP LẠI VỤ '+c.num+' — HẠNG '+rank, '<p>'+esc(endTxt)+'</p>',
+          S.caseIdx<CASES.length-1?'<button class="btn btn-amber" data-action="next-case">➡️ Sang Vụ '+(S.caseIdx+2)+'</button>':'<button class="btn btn-amber" id="dm-x">Hoàn thành</button>');
+        renderDesk();
+      } else {
+        AudioEngine.err(); S.integrity=Math.max(0,S.integrity-15); S.missStreak++; save();
+        document.getElementById('dk-score').textContent='Uy tín: '+S.integrity+'%';
+        document.getElementById('in-msg').innerHTML='<span style="color:#ef4444;font-weight:700;">Chỉ đúng '+sc+'/6 yếu tố chính xác! (-15% uy tín)</span>';
+      }
+    };
+  }
+}
+
+var linkMode=false, linkFirst=null;
+function drawCorkNodes(){
+  var area=document.getElementById('cork-area'), svg=document.getElementById('cork-svg');
+  if(!area||!svg) return;
+  area.querySelectorAll('.cork-node').forEach(function(e){e.remove();});
+  var pins=S.pinned[C().id]||[];
+  var drawLines=function(){
+    svg.innerHTML='';
+    (S.links||[]).filter(function(l){return l.cid===C().id;}).forEach(function(l){
+      var a=pins.find(function(x){return x.id===l.a;}), b=pins.find(function(x){return x.id===l.b;});
+      if(!a||!b) return;
+      var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+      ln.setAttribute('x1',a.x+64); ln.setAttribute('y1',a.y+18);
+      ln.setAttribute('x2',b.x+64); ln.setAttribute('y2',b.y+18);
+      ln.setAttribute('stroke','#ef4444'); ln.setAttribute('stroke-width','2');
+      svg.appendChild(ln);
+    });
+  };
+  pins.forEach(function(p){
+    var el=document.createElement('div');
+    el.className='cork-node'+(linkFirst===p.id?' sel':'');
+    el.style.left=p.x+'px'; el.style.top=p.y+'px'; el.textContent=p.label;
+    el.onclick=function(){
+      if(!linkMode) return;
+      if(!linkFirst){ linkFirst=p.id; renderDesk(); }
+      else if(linkFirst!==p.id){ S.links.push({cid:C().id,a:linkFirst,b:p.id}); linkFirst=null; save(); renderDesk(); }
+    };
+    area.appendChild(el);
+  });
+  drawLines();
+}
+
+function renderCipherLab(body){
+  body.innerHTML = '<div class="card"><strong>🔐 Phòng Giải Mã Thủ Công (Không tự điền)</strong>' +
+    '<select id="cl-t" class="inp"><option value="caesar">Caesar (shift)</option><option value="vig">Vigenère (key)</option><option value="atbash">Atbash (A↔Z)</option><option value="morse">Morse (. -)</option><option value="poly">Polybius 5x5</option><option value="hex">Hex → ASCII</option><option value="b64">Base64 → Text</option><option value="t9">T9 (Chữ → Số)</option></select>' +
+    '<input id="cl-in" class="inp mono" placeholder="Nhập chuỗi mật mã..." />' +
+    '<input id="cl-key" class="inp mono" placeholder="Shift / Key (nếu cần)..." />' +
+    '<button class="btn btn-amber btn-sm" id="cl-go">Giải mã</button>' +
+    '<div class="term" id="cl-out">---</div>' +
+    '<table class="poly-tbl"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>' +
+    POLY_GRID.map(function(r,i){return '<tr><th>'+(i+1)+'</th>'+r.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr>';}).join('') + '</table></div>';
+  document.getElementById('cl-go').onclick=function(){
+    var t=document.getElementById('cl-t').value, v=document.getElementById('cl-in').value.trim(), k=document.getElementById('cl-key').value.trim(), r='---';
+    try{
+      if(t==='caesar') r=caesarShift(v,k);
+      else if(t==='vig') r=vigenereDecrypt(v,k);
+      else if(t==='atbash') r=atbash(v);
+      else if(t==='morse') r=v.split(/\s+/).map(function(x){return MORSE_MAP[x]||'?';}).join('');
+      else if(t==='poly') r=polybiusDecode(v);
+      else if(t==='hex') r=v.split(/\s+/).map(function(h){return String.fromCharCode(parseInt(h,16));}).join('');
+      else if(t==='b64') r=atob(v);
+      else if(t==='t9') r=toT9(v);
+    }catch(_){ r='Sai định dạng!'; }
+    document.getElementById('cl-out').textContent=r;
+  };
+}
+
+/* =====================================================================
+   10. EVENT DELEGATION & BOOT
+   ===================================================================== */
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-action]');
+  if(!el) return;
+  var a = el.dataset.action;
+
+  if(a==='pin-k') hitPin(el.dataset.k);
+  else if(a==='open-app'){ AudioEngine.tap(); openApp(el.dataset.app); }
+  else if(a==='dk-tab'){ S.dkTab=el.dataset.t; renderDesk(); }
+  else if(a==='pin'){ pinEv(el.dataset.pid, el.dataset.plbl); el.classList.add('on'); el.textContent='✓ Đã ghim'; }
+  else if(a==='call') doCall(el.dataset.num);
+  else if(a==='call-choice'){ S.callChoice=el.dataset.ch; save(); toast('Ghi nhận lựa chọn','Hãy nộp Cáo trạng 6/6 bên Bàn Điều Tra!'); closeIPModal(); }
+  else if(a==='open-msg'){
+    var m=C().messages[Number(el.dataset.mi)]; if(!m) return;
+    openIPModal('💬 '+m.who,'<div class="chat">'+m.msgs.map(function(x){return '<div class="bbl '+x.d+'"><div class="b-t">'+esc(x.t)+'</div>'+esc(x.x)+'</div>';}).join('')+'</div>'+(m.reply?'<button class="btn btn-amber btn-sm" style="margin-top:8px;" data-action="msg-r" data-mi="'+el.dataset.mi+'">'+esc(m.reply.btn)+'</button>':''));
+  } else if(a==='msg-r'){
+    var mr=C().messages[Number(el.dataset.mi)]; toast('Phản ứng nghi phạm', mr.reply.res);
+  } else if(a==='vg-edit'){
+    document.getElementById('vg-ed-'+el.dataset.vi).classList.toggle('hidden');
+  } else if(a==='tog-hdr'){
+    document.getElementById('eh-'+el.dataset.ei).classList.toggle('hidden');
+  } else if(a==='open-ph'){
+    var p=C().photos[Number(el.dataset.pi)], opts={bright:0,contrast:0,channel:'all',invert:false,uv:false,ela:false};
+    openIPModal('🔬 Lab Ảnh: '+p.title,
+      '<canvas id="pl-cv" width="330" height="205" style="width:100%;border-radius:10px;display:block;margin-bottom:6px;"></canvas>' +
+      '<div style="font-size:10.5px;color:#fde68a;margin-bottom:5px;">EXIF: '+esc(p.exif)+' — '+esc(p.note)+'</div>' +
+      '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">' +
+      '<button class="btn btn-ghost btn-sm" id="p-all">RGB</button><button class="btn btn-red btn-sm" id="p-r">R</button>' +
+      '<button class="btn btn-teal btn-sm" id="p-b">B</button><button class="btn btn-amber btn-sm" id="p-uv">UV</button>' +
+      '<button class="btn btn-blue btn-sm" id="p-ela">ELA</button><button class="btn btn-ghost btn-sm" id="p-inv">Âm bản</button></div>' +
+      '<label style="font-size:10.5px;">Độ sáng <input type="range" id="p-br" min="-100" max="100" value="0" style="width:100%;"/></label>' +
+      '<label style="font-size:10.5px;">Tương phản <input type="range" id="p-ct" min="-100" max="100" value="0" style="width:100%;"/></label>'+pinBtn('ph_'+p.id,'Ảnh: '+p.title));
+    var pc=document.getElementById('pl-cv'), upd=function(){ drawEvidencePhoto(pc,p.id,opts); };
+    upd();
+    document.getElementById('p-all').onclick=function(){opts.channel='all';upd();};
+    document.getElementById('p-r').onclick=function(){opts.channel='r';upd();};
+    document.getElementById('p-b').onclick=function(){opts.channel='b';upd();};
+    document.getElementById('p-uv').onclick=function(){opts.uv=!opts.uv;upd();};
+    document.getElementById('p-ela').onclick=function(){opts.ela=!opts.ela;upd();};
+    document.getElementById('p-inv').onclick=function(){opts.invert=!opts.invert;upd();};
+    document.getElementById('p-br').oninput=function(ev){opts.bright=ev.target.value;upd();};
+    document.getElementById('p-ct').oninput=function(ev){opts.contrast=ev.target.value;upd();};
+  } else if(a==='mm-play'){
+    var mm=C().memos[Number(el.dataset.mi)];
+    if(mm.mode==='morse') AudioEngine.playMorse(mm.seq,0.75); else AudioEngine.playDtmfSeq(mm.seq,false,0.75);
+    var mt=document.getElementById('mm-t-'+el.dataset.mi); mt.textContent=mm.clean; mt.style.color='#4ade80';
+  } else if(a==='mm-rev'){
+    var mm2=C().memos[Number(el.dataset.mi)];
+    if(mm2.mode==='dtmf') AudioEngine.playDtmfSeq(mm2.seq,true,0.75);
+    toast('Phát đảo ngược', mm2.clean);
+  } else if(a==='unl-fl'){
+    var fi=Number(el.dataset.fi), f=C().files[fi];
+    if(norm(document.getElementById('fp-'+fi).value)===norm(f.pin)){ AudioEngine.ok(); S.fileUnl[C().id+'_'+fi]=true; save(); openApp('files'); }
+    else { AudioEngine.err(); toast('Sai mật khẩu két','Kiểm tra manh mối trong ứng dụng!'); }
+  } else if(a==='ask-hint'){
+    var hi=Number(el.dataset.hi);
+    openDeskModal('⚠️ Xác nhận mở gợi ý', 'Mở gợi ý tầng '+(hi+1)+' sẽ được ghi vào điểm đánh giá cuối vụ.',
+      '<button class="btn btn-ghost btn-sm" id="dm-x">Hủy</button><button class="btn btn-amber btn-sm" data-action="conf-hint" data-hi="'+hi+'">Xác nhận mở</button>');
+  } else if(a==='conf-hint'){
+    var hIdx=Number(el.dataset.hi); S.hintsUsed++; save();
+    openDeskModal('💡 Gợi ý tầng '+(hIdx+1), esc(C().hints[hIdx]));
+  } else if(a==='sw-case'){
+    S.caseIdx=Number(el.dataset.idx); pinBuf=''; save(); closeApp(); closeIPModal(); renderLock(); renderHome(); renderDesk();
+  } else if(a==='next-case'){
+    S.caseIdx++; pinBuf=''; save(); closeDeskModal(); closeApp(); renderLock(); renderHome(); renderDesk();
+  }
+});
+
+document.getElementById('app-back').onclick = closeApp;
+document.getElementById('home-bar').onclick = closeApp;
+document.getElementById('btn-ice').onclick = function(){ openIPModal('🚨 Khẩn cấp (ICE)', '<div class="card">'+esc(C().ice)+'</div>'); };
+document.getElementById('btn-lk-hint').onclick = function(){ toast('Gợi ý mở khóa', C().pinHint); };
+document.getElementById('btn-open-desk-quick').onclick = function(){ document.getElementById('desk-panel').classList.add('open'); document.getElementById('dk-close-mob').classList.remove('hidden'); };
+document.getElementById('mobile-desk-toggle').onclick = function(){ document.getElementById('desk-panel').classList.add('open'); document.getElementById('dk-close-mob').classList.remove('hidden'); };
+document.getElementById('dk-close-mob').onclick = function(){ document.getElementById('desk-panel').classList.remove('open'); };
+document.getElementById('btn-safe-reload').onclick = function(){ storeDel(SAVE_KEY); location.reload(); };
+
+/* Initial Safe Boot */
+try{
+  document.getElementById('oled-crack').classList.toggle('off', !S.crackOn);
+  renderLock();
+  renderHome();
+  renderDesk();
+}catch(err){
+  showRecovery('Không thể khởi tạo trò chơi: ' + err.message);
+}
+</script>
+</body>
+</html>
